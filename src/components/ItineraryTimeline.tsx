@@ -200,24 +200,31 @@ const ITIN_DATA: TimelineDay[] = [
     },
     {
         id: 7,
-        date: "Encuentros",
-        dayName: "Encuentros de Mujeres",
-        title: "Espacios de Sororidad, Cuidado Compartido y Reconexión Femenina",
-        desc: "",
+        date: "INICIATIVAS ESPECIALES",
+        dayName: "8. Iniciativas Especiales · Proyectos Únicos",
+        title: "CANAL DE INICIATIVAS ESPECIALES DE FLAMENCO",
+        desc: "Creamos y coordinamos proyectos únicos que amplían la oferta flamenca: viajes, entrevistas, conferencias, homenajes, encuentros, obituarios y mucho más.",
         events: [
             {
-                time: "Círculos",
-                title: "Dinámica y Diálogos al Fuego",
-                description: "Espacio circular de escucha empática, silencio y rituales compartidos frente a la hoguera en naturaleza.",
+                time: "Viajes flamencos",
+                title: "Experiencias con historia",
+                description: "Cuevas, peñas, festivales y escenarios con historia.",
                 type: "visit",
-                venue: "Hospedería del Retiro",
+                venue: "Lugares emblemáticos",
             },
             {
-                time: "Naturaleza",
-                title: "Movimiento y Senderismo Consciente",
-                description: "Paseos grupales combinando respiración, expresión corporal y conexión profunda con los elementos terrestres.",
-                type: "visit",
-                venue: "Entorno Natural",
+                time: "Memoria y homenajes",
+                title: "Cultura y legado",
+                description: "Conferencias, homenajes y obituarios respetuosos.",
+                type: "concert",
+                venue: "Legado flamenco",
+            },
+            {
+                time: "Entradas",
+                title: "Venta digital",
+                description: "Promoción de eventos y venta de entradas en canales digitales.",
+                type: "concert",
+                venue: "Canales digitales",
             },
         ],
     },
@@ -302,8 +309,8 @@ const DAY_THUMBNAILS: { [key: number]: { src: string; caption: string } } = {
         caption: "Giras de flamenco por Latinoamérica"
     },
     7: {
-        src: "/imagenes/encuentro_mujeres/01_encuentro_mujeres_movimiento_naturaleza.jpeg",
-        caption: "Encuentros de Mujeres"
+        src: "/flyers/iniciativas-especiales.jpg",
+        caption: "Iniciativas especiales de flamenco"
     },
     8: {
         src: "/imagenes/ayuno_terapeutico/ayunos_arreglados/201_ayuno_bienvenida_y_colores_1920x1080.jpg",
@@ -353,10 +360,10 @@ const DAY_OVERLAY_DETAILS: { [key: number]: { title: string; category: string; d
         date: "Giras Internacionales"
     },
     7: {
-        title: "Encuentros de Mujeres",
-        category: "SENDERISMO Y COMUNIDAD",
-        description: "Círculos de diálogo empático, naturaleza, risas y sororidad",
-        date: "Encuentros Trimestrales"
+        title: "INICIATIVAS ESPECIALES",
+        category: "8. INICIATIVAS ESPECIALES",
+        description: "Creamos y coordinamos proyectos únicos que amplían la oferta flamenca",
+        date: "Proyectos Únicos"
     },
     8: {
         title: "Ayuno Terapéutico",
@@ -392,7 +399,7 @@ const ITINERARY_VIDEOS: { [key: number]: { title: string; filePath: string; yout
         { title: "Vídeo: giras por Latinoamérica", filePath: "/videos/itinerario-6.mp4" }
     ],
     7: [
-        { title: "Vídeo Encuentros", filePath: "/videos/itinerario-7.mp4" }
+        { title: "Vídeo: iniciativas especiales", filePath: "/videos/itinerario-7.mp4" }
     ],
     8: [
         { title: "Vídeo Ayuno", filePath: "/videos/itinerario-8.mp4" }
@@ -427,7 +434,7 @@ const ACTIVITY_FLYERS: { [key: number]: ActivityFlyer[] } = {
         { title: "Flyer Giras Latinoamérica", imagePath: "/flyers/giras-latinoamerica.jpg" }
     ],
     7: [
-        { title: "Flyer Encuentros", imagePath: "/flyers/encuentros_mujeres.jpeg" }
+        { title: "Flyer Iniciativas especiales", imagePath: "/flyers/iniciativas-especiales.jpg" }
     ],
     8: [
         { title: "Flyer Ayuno Terapéutico", imagePath: "/flyers/ayuno.jpeg" }
@@ -471,9 +478,9 @@ const ACTIVITY_BOOKING_MESSAGES: { [key: number]: { title: string; subtitle: str
         queryMessage: "Hola, me gustaría información o proponer una gira de flamenco en Latinoamérica con soniqueteflamenco.com."
     },
     7: {
-        title: "Encuentros de Mujeres",
-        subtitle: "Círculos de palabra, sororidad, cuidado mutuo y reconexión en la naturaleza.",
-        queryMessage: "Hola, me gustaría consultar fechas y reservar para los Encuentros de Mujeres."
+        title: "Canal de iniciativas especiales de flamenco",
+        subtitle: "Viajes, entrevistas, conferencias, homenajes, encuentros, obituarios y promoción de entradas en canales digitales.",
+        queryMessage: "Hola, me gustaría información o proponer una iniciativa especial de flamenco en soniqueteflamenco.com."
     },
     8: {
         title: "Retiros de Ayuno Terapéutico",
@@ -524,7 +531,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
             case 6:
                 return crmServices.find(s => s.name.toLowerCase().includes("latinoamerica") || s.name.toLowerCase().includes("latinoamérica") || s.name.toLowerCase().includes("gira"));
             case 7:
-                return crmServices.find(s => s.name.toLowerCase().includes("mujeres"));
+                return crmServices.find(s => s.name.toLowerCase().includes("iniciativas") || s.name.toLowerCase().includes("especiales"));
             case 8:
                 return crmServices.find(s => s.name.toLowerCase().includes("ayuno"));
             case 9:
@@ -1039,6 +1046,67 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             </div>
                         )}
 
+                        {day.id === 7 && (
+                            <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
+                                <img
+                                    src="/flyers/iniciativas-especiales.jpg"
+                                    alt="Canal de iniciativas especiales de flamenco"
+                                    className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.65] contrast-[1.05]"
+                                    loading="eager"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#120709]/95 via-[#120709]/65 to-[#120709]/45 pointer-events-none" />
+                                <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
+                                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
+                                        <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+                                        <span>8. Iniciativas Especiales · soniqueteflamenco.com</span>
+                                    </div>
+                                    <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
+                                        INICIATIVAS ESPECIALES
+                                    </h3>
+                                    <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
+                                        «Creamos y coordinamos proyectos únicos que amplían la oferta flamenca: viajes, entrevistas, conferencias, homenajes, encuentros, obituarios y mucho más.»
+                                    </p>
+                                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm text-stone-100 font-medium">
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-[#C5A059]/35 text-[#E5C378] font-bold">
+                                            ✺ Viajes flamencos
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Memoria y homenajes
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Venta de entradas
+                                        </span>
+                                    </div>
+                                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleBookingTabClick(day.id)}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-[#C5A059] via-[#D4AF37] to-[#B38D45] hover:from-[#D4AF37] hover:to-[#C5A059] text-[#1A0B0D] font-black text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-xl hover:scale-[1.02] transition cursor-pointer"
+                                        >
+                                            <Sparkles className="w-4 h-4 fill-current" />
+                                            <span>Contactar ahora</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setMode(day.id, "summary")}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
+                                        >
+                                            <Play className="w-4 h-4 text-[#E5C378] fill-current" />
+                                            <span>Ver vídeo de la actividad</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setModalFlyer({ src: "/flyers/iniciativas-especiales.jpg", title: "Iniciativas especiales de flamenco" })}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-black/60 hover:bg-black/80 backdrop-blur-md text-white border border-[#C5A059]/40 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl transition cursor-pointer"
+                                        >
+                                            <Maximize2 className="w-4 h-4 text-[#D4AF37]" />
+                                            <span>Ver flyer</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
                         {/* LEFT COLUMN: Vertical event timeline (col-span-7) */}
@@ -1297,8 +1365,38 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 </div>
                             )}
 
+                            {day.id === 7 && (
+                                <div className="space-y-6">
+                                    <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
+                                        <p>
+                                            <strong>En Soniqueteflamenco</strong> exploramos iniciativas especiales para acercar la cultura flamenca a nuevos públicos. Organizamos experiencias y viajes a lugares emblemáticos del flamenco: cuevas, peñas, festivales y escenarios donde el arte se vive de cerca.
+                                        </p>
+                                        <p>
+                                            Impulsamos conferencias y homenajes a grandes figuras del flamenco y preservamos su memoria con contenidos culturales y obituarios respetuosos. Promocionamos nuestros eventos y facilitamos la venta de entradas por canales digitales, y queremos tender puentes entre países con viajes flamencos desde el extranjero.
+                                        </p>
+                                        <p>
+                                            Damos difusión a cada iniciativa con vídeos en YouTube, publicaciones en Facebook, Instagram y Telegram, nuestra web y campañas de comunicación.
+                                        </p>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Viajes flamencos</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Cuevas, peñas, festivales y escenarios con historia.</p>
+                                        </div>
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Memoria y homenajes</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Conferencias, homenajes y obituarios respetuosos.</p>
+                                        </div>
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Entradas</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Promoción de eventos y venta de entradas en canales digitales.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Events Vertical Timeline */}
-                            <div className={day.id === 1 || day.id === 2 || day.id === 3 || day.id === 4 || day.id === 5 || day.id === 6 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
+                            <div className={day.id === 1 || day.id === 2 || day.id === 3 || day.id === 4 || day.id === 5 || day.id === 6 || day.id === 7 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
                                 {day.events.map((evt, index) => (
                                     <div key={index} className="relative">
                                         {/* Timeline Dot Indicator */}
