@@ -57,24 +57,31 @@ const ITIN_DATA: TimelineDay[] = [
     },
     {
         id: 2,
-        date: "Meditación",
-        dayName: "Kundalini Yoga & Meditación",
-        title: "Tecnología de la Consciencia para la Energía Vital y el Silencio",
-        desc: "",
+        date: "Contratación a través representante",
+        dayName: "3. Representantes · Canal Profesional",
+        title: "EL CANAL DEL REPRESENTANTE DE ARTISTAS FLAMENCOS",
+        desc: "Promoción y contratación de eventos a través del representante, que es nuestro único interlocutor cuando hay representación activa.",
         events: [
             {
-                time: "Semanal",
-                title: "Kriyas y Mantras",
-                description: "Sesiones de yoga energético que combinan asanas dinámicas, pranayamas potentes, mudras y cantos de mantras sagrados.",
+                time: "Representante vigente",
+                title: "Datos y condiciones acordadas",
+                description: "Datos de los artistas, caché por aforo y condiciones acordadas.",
                 type: "visit",
-                venue: "Sala Principal",
+                venue: "Acuerdo profesional",
             },
             {
-                time: "Meditación",
-                title: "Práctica de Silencio y Presencia",
-                description: "Técnicas de observación y concentración mental orientadas al autoconocimiento, la atención plena y la reducción del estrés diario.",
-                type: "visit",
-                venue: "Sala de Silencio",
+                time: "Diálogo exclusivo",
+                title: "Único interlocutor",
+                description: "Con representación activa, hablamos solo con el representante.",
+                type: "concert",
+                venue: "Canal directo B2B",
+            },
+            {
+                time: "Promoción conjunta",
+                title: "Visibilidad y festivales",
+                description: "Web, SEO, Meta, redes y actuación en nuestros festivales.",
+                type: "concert",
+                venue: "Festivales Soniquete",
             },
         ],
     },
@@ -260,8 +267,8 @@ const DAY_THUMBNAILS: { [key: number]: { src: string; caption: string } } = {
         caption: "Contratación directa con artistas flamencos"
     },
     2: {
-        src: "/imagenes/meditacion/01_meditacion_silencio_ventana_1920x1080.jpg",
-        caption: "Kundalini & Meditación diaria"
+        src: "/flyers/contratacion-representantes.jpg",
+        caption: "Canal del representante de artistas flamencos"
     },
     3: {
         src: "/imagenes/gong/04_maria_con_cuenco_y_gong_1920x1080.jpg",
@@ -301,10 +308,10 @@ const DAY_OVERLAY_DETAILS: { [key: number]: { title: string; category: string; d
         date: "Canal directo"
     },
     2: {
-        title: "Kundalini & Meditaciones",
-        category: "TECNOLOGÍA DE LA CONSCIENCIA",
-        description: "Sesiones de pranayama, kriyas y cantos de mantras",
-        date: "Clases Semanales"
+        title: "Contratación a través representante",
+        category: "3. REPRESENTANTES · DIÁLOGO EXCLUSIVO",
+        description: "Promoción y contratación de eventos a través del representante, que es nuestro único interlocutor cuando hay representación activa",
+        date: "Canal B2B"
     },
     3: {
         title: "Baños de Gong",
@@ -355,7 +362,7 @@ const ITINERARY_VIDEOS: { [key: number]: { title: string; filePath: string; yout
         { title: "Vídeo: contratación directa con artistas", filePath: "/videos/itinerario-1.mp4" }
     ],
     2: [
-        { title: "Vídeo Kundalini", filePath: "/videos/itinerario-2.mp4" }
+        { title: "Vídeo: el canal del representante", filePath: "/videos/itinerario-2.mp4" }
     ],
     3: [
         { title: "Vídeo General", filePath: "/videos/itinerario-3.mp4", isParticular: false },
@@ -392,7 +399,7 @@ const ACTIVITY_FLYERS: { [key: number]: ActivityFlyer[] } = {
         { title: "Flyer Contratación directa con artistas", imagePath: "/flyers/contratacion-directa-artistas.jpg" }
     ],
     2: [
-        { title: "Flyer Meditación", imagePath: "/flyers/meditacion.jpeg" }
+        { title: "Flyer Contratación a través representante", imagePath: "/flyers/contratacion-representantes.jpg" }
     ],
     3: [
         { title: "Flyer General", imagePath: "/flyers/banogong.jpg" },
@@ -428,9 +435,9 @@ const ACTIVITY_BOOKING_MESSAGES: { [key: number]: { title: string; subtitle: str
         queryMessage: "Hola, soy artista o representante y me gustaría información sobre la contratación directa con artistas en soniqueteflamenco.com."
     },
     2: {
-        title: "Kundalini Yoga & Meditación Guiada",
-        subtitle: "Tecnología de la consciencia, kriyas de vitalidad y meditación en el silencio.",
-        queryMessage: "Hola, me gustaría consultar y reservar plaza para Kundalini Yoga y Meditaciones Guiadas."
+        title: "El canal del representante de artistas flamencos",
+        subtitle: "Promoción y contratación de eventos a través del representante, único interlocutor cuando hay representación activa.",
+        queryMessage: "Hola, soy representante de artistas y me gustaría información sobre el canal de representantes en soniqueteflamenco.com."
     },
     3: {
         title: "Baños de Gong y Armonización Sonora",
@@ -496,7 +503,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
             case 1:
                 return crmServices.find(s => s.name.toLowerCase().includes("contratacion") || s.name.toLowerCase().includes("contratación") || s.name.toLowerCase().includes("artista"));
             case 2:
-                return crmServices.find(s => s.name.toLowerCase().includes("meditacion") || s.name.toLowerCase().includes("kundalini"));
+                return crmServices.find(s => s.name.toLowerCase().includes("representante"));
             case 3:
                 return crmServices.find(s => s.name.toLowerCase().includes("baño de gong"));
             case 4:
@@ -716,6 +723,67 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             </div>
                         )}
 
+                        {day.id === 2 && (
+                            <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
+                                <img
+                                    src="/flyers/contratacion-representantes.jpg"
+                                    alt="El canal del representante de artistas flamencos"
+                                    className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.65] contrast-[1.05]"
+                                    loading="eager"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#120709]/95 via-[#120709]/65 to-[#120709]/45 pointer-events-none" />
+                                <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
+                                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
+                                        <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+                                        <span>3. Representantes · soniqueteflamenco.com</span>
+                                    </div>
+                                    <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
+                                        El canal del representante de artistas flamencos
+                                    </h3>
+                                    <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
+                                        «Promoción y contratación de eventos a través del representante, que es nuestro único interlocutor cuando hay representación activa.»
+                                    </p>
+                                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm text-stone-100 font-medium">
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-[#C5A059]/35 text-[#E5C378] font-bold">
+                                            ◆ Representante vigente
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Diálogo exclusivo
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Promoción conjunta y festivales
+                                        </span>
+                                    </div>
+                                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleBookingTabClick(day.id)}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-[#C5A059] via-[#D4AF37] to-[#B38D45] hover:from-[#D4AF37] hover:to-[#C5A059] text-[#1A0B0D] font-black text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-xl hover:scale-[1.02] transition cursor-pointer"
+                                        >
+                                            <Sparkles className="w-4 h-4 fill-current" />
+                                            <span>Contactar ahora</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setMode(day.id, "summary")}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
+                                        >
+                                            <Play className="w-4 h-4 text-[#E5C378] fill-current" />
+                                            <span>Ver vídeo de la actividad</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setModalFlyer({ src: "/flyers/contratacion-representantes.jpg", title: "El canal del representante de artistas flamencos" })}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-black/60 hover:bg-black/80 backdrop-blur-md text-white border border-[#C5A059]/40 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl transition cursor-pointer"
+                                        >
+                                            <Maximize2 className="w-4 h-4 text-[#D4AF37]" />
+                                            <span>Ver flyer</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
                         {/* LEFT COLUMN: Vertical event timeline (col-span-7) */}
@@ -818,8 +886,38 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 </div>
                             )}
 
+                            {day.id === 2 && (
+                                <div className="space-y-6">
+                                    <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
+                                        <p>
+                                            <strong>Soniqueteflamenco</strong> recibe solicitudes de representantes por la web, Instagram, Telegram y WhatsApp, abre un canal de contacto para los artistas que representan y recoge sus primeras condiciones. Con el representante revisamos los datos de sus artistas, el caché mínimo y máximo según aforo, los días de antelación y los gastos de viaje, manutención y alojamiento; con el acuerdo, pasa a ser un representante vigente.
+                                        </p>
+                                        <p>
+                                            El acuerdo consolida una relación profesional: soniqueteflamenco.com actúa como canal de contacto y promoción entre representantes y artistas. La comunicación se mantiene por WhatsApp, Telegram, email o web, y los materiales y la conformidad de los artistas se piden siempre a través del representante.
+                                        </p>
+                                        <p>
+                                            Ponemos a su disposición servicios de promoción para el representante y sus artistas: página web, SEO, Meta y redes. Quien contrate su web o una promoción especial actuará en uno de nuestros festivales, en una relación business to business con sinergia para todos.
+                                        </p>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Representante vigente</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Datos de los artistas, caché por aforo y condiciones acordadas.</p>
+                                        </div>
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Diálogo exclusivo</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Con representación activa, hablamos solo con el representante.</p>
+                                        </div>
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Promoción conjunta</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Web, SEO, Meta, redes y actuación en nuestros festivales.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Events Vertical Timeline */}
-                            <div className={day.id === 1 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
+                            <div className={day.id === 1 || day.id === 2 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
                                 {day.events.map((evt, index) => (
                                     <div key={index} className="relative">
                                         {/* Timeline Dot Indicator */}
@@ -1155,52 +1253,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 </div>
                             </div>
 
-                            {/* Green Banners Block inside DIARIO VISUAL column (Only for Activity 1: Yoga) */}
-                            {day.id === 1 && (
-                                <div className="space-y-4">
-                                    {/* Card 1: Nagna Yoga */}
-                                    <a
-                                        href="#nagna-yoga"
-                                        className="block bg-gradient-to-br from-[#1E3E2B] via-[#2E5A44] to-[#1D3D2C] p-5 sm:p-6 rounded-xl border border-[#C5A059]/30 shadow-md hover:shadow-lg hover:scale-[1.01] transition duration-300 text-center text-white relative overflow-hidden group cursor-pointer"
-                                    >
-                                        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#C5A059_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
-                                        <span className="text-[9px] tracking-[0.25em] text-[#C5A059] uppercase font-bold block mb-1.5">
-                                            GNANI YOGA
-                                        </span>
-                                        <h4 className="font-serif text-lg sm:text-xl font-bold text-white mb-2 leading-tight">
-                                            Nagna Yoga, <span className="italic text-[#E9C168]">el yoga del conocimiento</span>
-                                        </h4>
-                                        <p className="text-xs text-white/90 font-sans font-light mb-4 leading-relaxed">
-                                            Un espacio vivo donde sigo compartiendo en pequeñas píldoras todo lo que el yoga me ha enseñando.
-                                        </p>
-                                        <div className="inline-flex items-center space-x-1 text-[10px] uppercase font-bold tracking-widest text-[#E9C168] group-hover:underline pt-2 border-t border-white/10 w-full justify-center">
-                                            <span>ver colección de vídeos de nagna yoga</span>
-                                            <span>↓</span>
-                                        </div>
-                                    </a>
 
-                                    {/* Card 2: Espacio para mejorar las Asanas */}
-                                    <a
-                                        href="#mejorar-asanas"
-                                        className="block bg-gradient-to-br from-[#1E3E2B] via-[#2E5A44] to-[#1D3D2C] p-5 sm:p-6 rounded-xl border border-[#C5A059]/30 shadow-md hover:shadow-lg hover:scale-[1.01] transition duration-300 text-center text-white relative overflow-hidden group cursor-pointer"
-                                    >
-                                        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#C5A059_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
-                                        <span className="text-[9px] tracking-[0.25em] text-[#C5A059] uppercase font-bold block mb-1.5">
-                                            Espacio para mejorar las Asanas
-                                        </span>
-                                        <h4 className="font-serif text-lg sm:text-xl font-bold text-white mb-2 leading-tight">
-                                            El espacio para <span className="italic text-[#E9C168]">mejorar las asanas</span>
-                                        </h4>
-                                        <p className="text-xs text-white/90 font-sans font-light mb-4 leading-relaxed">
-                                            Pequeñas correcciones y gestos técnicos para afinar y transformar cada postura.
-                                        </p>
-                                        <div className="inline-flex items-center space-x-1 text-[10px] uppercase font-bold tracking-widest text-[#E9C168] group-hover:underline pt-2 border-t border-white/10 w-full justify-center">
-                                            <span>ver colección de vídeos para mejorar las asanas</span>
-                                            <span>↓</span>
-                                        </div>
-                                    </a>
-                                </div>
-                            )}
                         </div>
 
                         {/* Bloque Informativo exclusivo de la Actividad 3: Baño de Gong en Fuenlabrada */}
