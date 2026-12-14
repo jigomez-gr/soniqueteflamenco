@@ -87,23 +87,31 @@ const ITIN_DATA: TimelineDay[] = [
     },
     {
         id: 3,
-        date: "Baños de Gong",
-        dayName: "Baños de Gong",
-        title: "Terapia Vibracional con Gong y Cuencos Celestiales",
-        desc: "",
+        date: "Consultar y Contratar Artistas y Eventos Flamencos",
+        dayName: "4. Artistas del Mes · Eventos Flamencos",
+        title: "ARTISTAS DEL MES",
+        desc: "Cada mes destacamos a uno o a varios artistas flamencos, activando un conjunto de acciones de difusión y promoción exclusivas para impulsar su carrera.",
         events: [
             {
-                time: "Taller mensual",
-                title: "Bañarse en Sonido",
-                description: "Inmersión en ondas sonoras de frecuencias sanadoras producidas por gongs y cuencos tibetanos de cuarzo.",
+                time: "Entrevista en directo",
+                title: "Entrevista exclusiva",
+                description: "Dos o tres preguntas en vídeo sobre su historia y sus proyectos.",
                 type: "concert",
-                venue: "Sala Principal",
+                venue: "En vídeo y en directo",
             },
             {
-                time: "Efectos",
-                title: "Armonización Integral",
-                description: "Disolución de bloqueos físicos e inestabilidad emocional induciendo estados alfa y theta cerebrales.",
+                time: "Difusión en redes",
+                title: "Visibilidad multicanal",
+                description: "Reels en Instagram, Facebook, Telegram y página propia en la web.",
+                type: "visit",
+                venue: "soniqueteflamenco.com",
+            },
+            {
+                time: "Festivales",
+                title: "Promoción y actuaciones",
+                description: "Actuación para quienes contraten su web o una promoción especial.",
                 type: "concert",
+                venue: "Festivales Soniquete",
             },
         ],
     },
@@ -271,8 +279,8 @@ const DAY_THUMBNAILS: { [key: number]: { src: string; caption: string } } = {
         caption: "Canal del representante de artistas flamencos"
     },
     3: {
-        src: "/imagenes/gong/04_maria_con_cuenco_y_gong_1920x1080.jpg",
-        caption: "Sesiones y Baños de Gong"
+        src: "/flyers/artistas-del-mes.jpg",
+        caption: "Artistas del mes de soniqueteflamenco.com"
     },
     4: {
         src: "/imagenes/gong/06_experiencia_de_relajacion_sonora_1920x1080.jpg",
@@ -314,10 +322,10 @@ const DAY_OVERLAY_DETAILS: { [key: number]: { title: string; category: string; d
         date: "Canal B2B"
     },
     3: {
-        title: "Baños de Gong",
-        category: "TERAPIA VIBRACIONAL DE SONIDO",
-        description: "Sumérgete en frecuencias sonoras de sanación y restauración",
-        date: "Talleres Mensuales"
+        title: "Consultar y Contratar Artistas y Eventos Flamencos",
+        category: "4. ARTISTAS DEL MES",
+        description: "Cada mes destacamos a uno o a varios artistas flamencos con acciones de difusión y promoción exclusivas",
+        date: "Artistas del Mes"
     },
     4: {
         title: "La Gran Puja de Gong",
@@ -365,8 +373,7 @@ const ITINERARY_VIDEOS: { [key: number]: { title: string; filePath: string; yout
         { title: "Vídeo: el canal del representante", filePath: "/videos/itinerario-2.mp4" }
     ],
     3: [
-        { title: "Vídeo General", filePath: "/videos/itinerario-3.mp4", isParticular: false },
-        { title: "Vídeo Particular", filePath: "/videos/Bano-de-Gong_particular.mp4", isParticular: true }
+        { title: "Vídeo: artistas del mes", filePath: "/videos/itinerario-3.mp4" }
     ],
     4: [
         { title: "Vídeo Puja Gong", filePath: "/videos/itinerario-4.mp4" }
@@ -402,8 +409,7 @@ const ACTIVITY_FLYERS: { [key: number]: ActivityFlyer[] } = {
         { title: "Flyer Contratación a través representante", imagePath: "/flyers/contratacion-representantes.jpg" }
     ],
     3: [
-        { title: "Flyer General", imagePath: "/flyers/banogong.jpg" },
-        { title: "Flyer Particular", imagePath: "/flyers/banogong_particular.jpg" }
+        { title: "Flyer Artistas del mes", imagePath: "/flyers/artistas-del-mes.jpg" }
     ],
     4: [
         { title: "Flyer Puja de Gong", imagePath: "/flyers/banogong.jpeg" }
@@ -440,9 +446,9 @@ const ACTIVITY_BOOKING_MESSAGES: { [key: number]: { title: string; subtitle: str
         queryMessage: "Hola, soy representante de artistas y me gustaría información sobre el canal de representantes en soniqueteflamenco.com."
     },
     3: {
-        title: "Baños de Gong y Armonización Sonora",
-        subtitle: "Taller mensual de inmersión en frecuencias regenerativas de gongs sinfónicos.",
-        queryMessage: "Hola, me gustaría consultar disponibilidad y reservar plaza para los Baños de Gong."
+        title: "Consultar y Contratar Artistas y Eventos Flamencos",
+        subtitle: "Artistas del mes, entrevistas exclusivas, difusión en redes y contratación de eventos flamencos.",
+        queryMessage: "Hola, me gustaría consultar o contratar artistas y eventos flamencos en soniqueteflamenco.com."
     },
     4: {
         title: "La Ceremonia Puja de Gong (11h)",
@@ -505,7 +511,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
             case 2:
                 return crmServices.find(s => s.name.toLowerCase().includes("representante"));
             case 3:
-                return crmServices.find(s => s.name.toLowerCase().includes("baño de gong"));
+                return crmServices.find(s => s.name.toLowerCase().includes("artista del mes") || s.name.toLowerCase().includes("artistas del mes") || s.name.toLowerCase().includes("eventos flamencos"));
             case 4:
                 return crmServices.find(s => s.name.toLowerCase().includes("puja"));
             case 5:
@@ -784,6 +790,67 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             </div>
                         )}
 
+                        {day.id === 3 && (
+                            <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
+                                <img
+                                    src="/flyers/artistas-del-mes.jpg"
+                                    alt="Artistas del mes de soniqueteflamenco.com"
+                                    className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.65] contrast-[1.05]"
+                                    loading="eager"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#120709]/95 via-[#120709]/65 to-[#120709]/45 pointer-events-none" />
+                                <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
+                                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
+                                        <Star className="w-3.5 h-3.5 text-[#D4AF37]" />
+                                        <span>4. Artistas del Mes · soniqueteflamenco.com</span>
+                                    </div>
+                                    <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
+                                        Consultar y Contratar Artistas y Eventos Flamencos
+                                    </h3>
+                                    <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
+                                        «Cada mes destacamos a uno o a varios artistas flamencos, activando un conjunto de acciones de difusión y promoción exclusivas para impulsar su carrera.»
+                                    </p>
+                                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm text-stone-100 font-medium">
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-[#C5A059]/35 text-[#E5C378] font-bold">
+                                            ★ Entrevista en directo
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Difusión en redes
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Festivales Soniquete
+                                        </span>
+                                    </div>
+                                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleBookingTabClick(day.id)}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-[#C5A059] via-[#D4AF37] to-[#B38D45] hover:from-[#D4AF37] hover:to-[#C5A059] text-[#1A0B0D] font-black text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-xl hover:scale-[1.02] transition cursor-pointer"
+                                        >
+                                            <Sparkles className="w-4 h-4 fill-current" />
+                                            <span>Contactar ahora</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setMode(day.id, "summary")}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
+                                        >
+                                            <Play className="w-4 h-4 text-[#E5C378] fill-current" />
+                                            <span>Ver vídeo de la actividad</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setModalFlyer({ src: "/flyers/artistas-del-mes.jpg", title: "Artistas del mes de soniqueteflamenco.com" })}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-black/60 hover:bg-black/80 backdrop-blur-md text-white border border-[#C5A059]/40 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl transition cursor-pointer"
+                                        >
+                                            <Maximize2 className="w-4 h-4 text-[#D4AF37]" />
+                                            <span>Ver flyer</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
                         {/* LEFT COLUMN: Vertical event timeline (col-span-7) */}
@@ -916,8 +983,38 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 </div>
                             )}
 
+                            {day.id === 3 && (
+                                <div className="space-y-6">
+                                    <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
+                                        <p>
+                                            <strong>Soniqueteflamenco</strong> crea contenido para la web: entrevistas, enlaces a YouTube de nuestros artistas y la agenda más completa de eventos flamencos en Madrid. Cada mes destacamos a varios artistas flamencos para dar a conocer su trayectoria y su arte.
+                                        </p>
+                                        <p>
+                                            Publicamos en soniqueteflamenco.com una entrevista exclusiva con cada Artista del Mes, en vídeo y en directo, con dos o tres preguntas sobre su historia y sus proyectos, y ampliamos su visibilidad con reels en Instagram, publicaciones en Facebook y Telegram y una página dedicada en nuestra web.
+                                        </p>
+                                        <p>
+                                            Los artistas que contraten su web o una promoción especial actuarán en uno de nuestros festivales, con publicidad en redes.
+                                        </p>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Entrevista en directo</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Dos o tres preguntas en vídeo sobre su historia y sus proyectos.</p>
+                                        </div>
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Difusión en redes</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Reels en Instagram, Facebook, Telegram y página propia en la web.</p>
+                                        </div>
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Festivales</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Actuación para quienes contraten su web o una promoción especial.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Events Vertical Timeline */}
-                            <div className={day.id === 1 || day.id === 2 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
+                            <div className={day.id === 1 || day.id === 2 || day.id === 3 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
                                 {day.events.map((evt, index) => (
                                     <div key={index} className="relative">
                                         {/* Timeline Dot Indicator */}
@@ -1256,98 +1353,6 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
 
                         </div>
 
-                        {/* Bloque Informativo exclusivo de la Actividad 3: Baño de Gong en Fuenlabrada */}
-                        {day.id === 3 && (
-                            <div className="lg:col-span-12 mt-6 pt-8 border-t border-[#C5A059]/25">
-                                <div className="max-w-4xl mx-auto">
-                                    <div className="text-center mb-8">
-                                        <span className="text-xs uppercase tracking-widest text-[#96680E] font-extrabold block mb-2">
-                                            Sonido y Meditación
-                                        </span>
-                                        <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#800020]">
-                                            Baño de Gong en Fuenlabrada
-                                        </h2>
-                                        <p className="text-sm sm:text-base text-stone-600 font-medium mt-2 max-w-2xl mx-auto">
-                                            Una experiencia de sonido, relajación y atención plena
-                                        </p>
-                                    </div>
-
-                                    <div className="bg-white p-6 sm:p-10 rounded-2xl border border-[#C5A059]/25 shadow-sm space-y-5 text-stone-700 leading-relaxed font-sans text-sm sm:text-base">
-                                        <p>
-                                            El baño de gong es una sesión de escucha profunda en la que el sonido
-                                            de gongs y otros instrumentos armónicos crea un ambiente envolvente y pausado.
-                                        </p>
-                                        <p>
-                                            En el Centro de Yoga Salvadora Conesa organizamos encuentros de
-                                            Baño de Gong y Meditación Sonora en Fuenlabrada, pensados como un espacio
-                                            para detenerse, relajarse y disfrutar de una experiencia diferente
-                                            a través del sonido.
-                                        </p>
-                                        <p>
-                                            Durante la sesión se combinan momentos de preparación y relajación
-                                            con una inmersión sonora de gongs, cuencos y otros instrumentos.
-                                        </p>
-                                        <p>
-                                            No es necesario tener experiencia previa en yoga o meditación.
-                                        </p>
-                                        <p className="font-medium text-stone-800">
-                                            Las sesiones se realizan en fechas concretas y con plazas limitadas.
-                                        </p>
-
-                                        <div className="pt-6 mt-6 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                            <div className="flex items-start gap-3 bg-[#FAF9F6] p-4 rounded-xl border border-stone-200/70">
-                                                <Calendar className="w-5 h-5 text-[#800020] shrink-0 mt-0.5" />
-                                                <div>
-                                                    <span className="block text-[11px] uppercase tracking-wider text-stone-500 font-bold">
-                                                        Próxima sesión
-                                                    </span>
-                                                    <span className="text-xs sm:text-sm font-semibold text-stone-800">
-                                                        Sábado 21 de Noviembre de 2026 (18:00 a 20:00)
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-start gap-3 bg-[#FAF9F6] p-4 rounded-xl border border-stone-200/70">
-                                                <MapPin className="w-5 h-5 text-[#800020] shrink-0 mt-0.5" />
-                                                <div>
-                                                    <span className="block text-[11px] uppercase tracking-wider text-stone-500 font-bold">
-                                                        Lugar
-                                                    </span>
-                                                    <span className="text-xs sm:text-sm font-semibold text-stone-800">
-                                                        Centro de Yoga Salvadora Conesa, Fuenlabrada
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-start gap-3 bg-[#FAF9F6] p-4 rounded-xl border border-stone-200/70">
-                                                <Clock className="w-5 h-5 text-[#800020] shrink-0 mt-0.5" />
-                                                <div>
-                                                    <span className="block text-[11px] uppercase tracking-wider text-stone-500 font-bold">
-                                                        Duración aproximada
-                                                    </span>
-                                                    <span className="text-xs sm:text-sm font-semibold text-stone-800">
-                                                        2 horas
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="pt-4 text-center">
-                                            <button
-                                                type="button"
-                                                onClick={() => triggerCrmChat("Hola, me gustaría consultar y reservar plaza para el Baño de Gong del Sábado 21 de Noviembre de 2026 (18:00 a 20:00).", true)}
-                                                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-[#800020] hover:bg-[#800020]/90 text-white text-xs sm:text-sm font-bold uppercase tracking-wider rounded-xl shadow-md shadow-[#800020]/15 hover:scale-102 active:scale-98 transition duration-200 cursor-pointer"
-                                            >
-                                                <Calendar className="w-4 h-4" />
-                                                Consultar próxima fecha / Reservar plaza
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Bloque Informativo exclusivo de Bienestar Experience (Primer Evento: Más Allá del Tumor) */}
                         {/* Bloque Informativo exclusivo de la Actividad 6: Constelaciones Familiares en Fuenlabrada */}
                         {day.id === 6 && (
                             <div id="constelaciones-familiares" className="lg:col-span-12 mt-6 pt-8 border-t border-[#C5A059]/25 scroll-mt-24">
