@@ -117,31 +117,31 @@ const ITIN_DATA: TimelineDay[] = [
     },
     {
         id: 4,
-        date: "Puja de Gong",
-        dayName: "La Puja de Gong",
-        title: "Celebración Sagrada del Sonido Eterno y Transformación Espiritual",
-        desc: "",
+        date: "Conciertos en el Ateneo y Grandes Salas",
+        dayName: "5. Grandes Aforos · Ateneo de Madrid",
+        title: "CONCIERTOS FLAMENCOS EN EL ATENEO DE MADRID Y OTROS AFOROS GRANDES",
+        desc: "Llevamos el flamenco a grandes escenarios de Madrid con festivales pensados para nuevos públicos.",
         events: [
             {
-                time: "22:00 h",
-                title: "Preparación y Bienvenida",
-                description: "Recepción de los participantes, preparación de los espacios de descanso y meditación preliminar grupal.",
-                type: "visit",
-                venue: "Sala Principal",
-            },
-            {
-                time: "23:00 h",
-                title: "Comienzo de la Puja",
-                description: "Inicio del toque ininterrumpido de múltiples gongs por relevos a lo largo de toda la noche (8 horas).",
+                time: "El Ateneo",
+                title: "Grandes escenarios de Madrid",
+                description: "Festivales en el Ateneo de Madrid y en auditorios de mayor aforo.",
                 type: "concert",
-                venue: "Sala Principal",
+                venue: "Ateneo de Madrid",
             },
             {
-                time: "07:00 h",
-                title: "Despertar y Compartir",
-                description: "Finalización de la vibración del gong, retorno suave a la consciencia y desayuno compartido de integración.",
-                type: "meal",
-                venue: "Patio Interior",
+                time: "Reparto justo",
+                title: "Entradas y derechos",
+                description: "Entradas y derechos de grabación compartidos con los artistas.",
+                type: "visit",
+                venue: "Transparencia",
+            },
+            {
+                time: "Difusión",
+                title: "Audiencia y prensa",
+                description: "Redes, publicidad digital, prensa y canales propios.",
+                type: "concert",
+                venue: "Canales Soniquete",
             },
         ],
     },
@@ -283,8 +283,8 @@ const DAY_THUMBNAILS: { [key: number]: { src: string; caption: string } } = {
         caption: "Artistas del mes de soniqueteflamenco.com"
     },
     4: {
-        src: "/imagenes/gong/06_experiencia_de_relajacion_sonora_1920x1080.jpg",
-        caption: "La Ceremonia de la Puja de Gong"
+        src: "/flyers/ateneo-grandes-aforos.jpg",
+        caption: "Conciertos flamencos en el Ateneo de Madrid"
     },
     5: {
         src: "/imagenes/gestalt/01_gestalt_consulta_intima_1920x1080.jpg",
@@ -328,10 +328,10 @@ const DAY_OVERLAY_DETAILS: { [key: number]: { title: string; category: string; d
         date: "Artistas del Mes"
     },
     4: {
-        title: "La Gran Puja de Gong",
-        category: "CEREMONIA NOCTURNA DE 8 HORAS",
-        description: "Toque ininterrumpido de gongs por relevos durante la noche",
-        date: "Eventos Especiales"
+        title: "Conciertos en el Ateneo y Grandes Salas",
+        category: "5. GRANDES AFOROS",
+        description: "Llevamos el flamenco a grandes escenarios de Madrid con festivales pensados para nuevos públicos",
+        date: "Grandes Aforos"
     },
     5: {
         title: "Terapia Gestalt",
@@ -376,7 +376,7 @@ const ITINERARY_VIDEOS: { [key: number]: { title: string; filePath: string; yout
         { title: "Vídeo: artistas del mes", filePath: "/videos/itinerario-3.mp4" }
     ],
     4: [
-        { title: "Vídeo Puja Gong", filePath: "/videos/itinerario-4.mp4" }
+        { title: "Vídeo: el flamenco en grandes aforos", filePath: "/videos/itinerario-4.mp4" }
     ],
     5: [
         { title: "Vídeo Gestalt", filePath: "/videos/itinerario-5.mp4" }
@@ -412,7 +412,7 @@ const ACTIVITY_FLYERS: { [key: number]: ActivityFlyer[] } = {
         { title: "Flyer Artistas del mes", imagePath: "/flyers/artistas-del-mes.jpg" }
     ],
     4: [
-        { title: "Flyer Puja de Gong", imagePath: "/flyers/banogong.jpeg" }
+        { title: "Flyer Conciertos en el Ateneo y Grandes Salas", imagePath: "/flyers/ateneo-grandes-aforos.jpg" }
     ],
     5: [
         { title: "Flyer Gestalt", imagePath: "/flyers/gestalt.jpeg" }
@@ -451,9 +451,9 @@ const ACTIVITY_BOOKING_MESSAGES: { [key: number]: { title: string; subtitle: str
         queryMessage: "Hola, me gustaría consultar o contratar artistas y eventos flamencos en soniqueteflamenco.com."
     },
     4: {
-        title: "La Ceremonia Puja de Gong (11h)",
-        subtitle: "Noche sagrada de sonido ininterrumpido con relevo de maestros de gong.",
-        queryMessage: "Hola, me gustaría consultar fechas y reservar plaza para la Ceremonia Puja de Gongs."
+        title: "Conciertos en el Ateneo y Grandes Salas",
+        subtitle: "Festivales flamencos en el Ateneo de Madrid y auditorios de mayor aforo con reparto justo y difusión digital.",
+        queryMessage: "Hola, me gustaría información sobre los conciertos flamencos en el Ateneo y grandes salas de soniqueteflamenco.com."
     },
     5: {
         title: "Terapia Gestalt Individual",
@@ -513,7 +513,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
             case 3:
                 return crmServices.find(s => s.name.toLowerCase().includes("artista del mes") || s.name.toLowerCase().includes("artistas del mes") || s.name.toLowerCase().includes("eventos flamencos"));
             case 4:
-                return crmServices.find(s => s.name.toLowerCase().includes("puja"));
+                return crmServices.find(s => s.name.toLowerCase().includes("ateneo") || s.name.toLowerCase().includes("grandes salas") || s.name.toLowerCase().includes("grandes aforos"));
             case 5:
                 return crmServices.find(s => s.name.toLowerCase().includes("gestalt"));
             case 6:
@@ -851,6 +851,67 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             </div>
                         )}
 
+                        {day.id === 4 && (
+                            <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
+                                <img
+                                    src="/flyers/ateneo-grandes-aforos.jpg"
+                                    alt="Conciertos flamencos en el Ateneo de Madrid y otros aforos grandes"
+                                    className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.65] contrast-[1.05]"
+                                    loading="eager"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#120709]/95 via-[#120709]/65 to-[#120709]/45 pointer-events-none" />
+                                <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
+                                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
+                                        <Music className="w-3.5 h-3.5 text-[#D4AF37]" />
+                                        <span>5. Grandes Aforos · soniqueteflamenco.com</span>
+                                    </div>
+                                    <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
+                                        Conciertos en el Ateneo y Grandes Salas
+                                    </h3>
+                                    <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
+                                        «Llevamos el flamenco a grandes escenarios de Madrid con festivales pensados para nuevos públicos.»
+                                    </p>
+                                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm text-stone-100 font-medium">
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-[#C5A059]/35 text-[#E5C378] font-bold">
+                                            ✸ El Ateneo
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Reparto justo
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Difusión y prensa
+                                        </span>
+                                    </div>
+                                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleBookingTabClick(day.id)}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-[#C5A059] via-[#D4AF37] to-[#B38D45] hover:from-[#D4AF37] hover:to-[#C5A059] text-[#1A0B0D] font-black text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-xl hover:scale-[1.02] transition cursor-pointer"
+                                        >
+                                            <Sparkles className="w-4 h-4 fill-current" />
+                                            <span>Contactar ahora</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setMode(day.id, "summary")}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
+                                        >
+                                            <Play className="w-4 h-4 text-[#E5C378] fill-current" />
+                                            <span>Ver vídeo de la actividad</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setModalFlyer({ src: "/flyers/ateneo-grandes-aforos.jpg", title: "Conciertos flamencos en el Ateneo de Madrid" })}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-black/60 hover:bg-black/80 backdrop-blur-md text-white border border-[#C5A059]/40 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl transition cursor-pointer"
+                                        >
+                                            <Maximize2 className="w-4 h-4 text-[#D4AF37]" />
+                                            <span>Ver flyer</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
                         {/* LEFT COLUMN: Vertical event timeline (col-span-7) */}
@@ -1013,8 +1074,38 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 </div>
                             )}
 
+                            {day.id === 4 && (
+                                <div className="space-y-6">
+                                    <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
+                                        <p>
+                                            <strong>Queremos que el flamenco llegue a grandes escenarios de Madrid.</strong> Diseñamos campañas de promoción que conectan a los artistas con nuevos públicos y proponemos nuestro festival en el Ateneo y en auditorios de mayor aforo, con acuerdos que llevan el flamenco a escenarios emblemáticos.
+                                        </p>
+                                        <p>
+                                            Actúan en el festival los artistas que contratan su web o una promoción especial, con un reparto justo de las entradas y de los derechos de grabación. Damos visibilidad a cada evento con redes sociales, publicidad digital, prensa y nuestros propios canales para ampliar la audiencia.
+                                        </p>
+                                        <p>
+                                            Imaginamos el flamenco en un gran auditorio: más espectadores, emoción compartida y mejores oportunidades para los artistas. Público, artistas y Soniqueteflamenco ganamos todos cuando el proyecto crece desde el respeto, la transparencia y la sostenibilidad económica.
+                                        </p>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">El Ateneo</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Festivales en el Ateneo de Madrid y en auditorios de mayor aforo.</p>
+                                        </div>
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Reparto justo</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Entradas y derechos de grabación compartidos con los artistas.</p>
+                                        </div>
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Difusión</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Redes, publicidad digital, prensa y canales propios.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Events Vertical Timeline */}
-                            <div className={day.id === 1 || day.id === 2 || day.id === 3 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
+                            <div className={day.id === 1 || day.id === 2 || day.id === 3 || day.id === 4 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
                                 {day.events.map((evt, index) => (
                                     <div key={index} className="relative">
                                         {/* Timeline Dot Indicator */}
