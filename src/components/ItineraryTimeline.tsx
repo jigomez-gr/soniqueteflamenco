@@ -147,24 +147,24 @@ const ITIN_DATA: TimelineDay[] = [
     },
     {
         id: 5,
-        date: "Gestalt",
-        dayName: "Terapia Gestalt",
-        title: "Espacio de Presencia, Autoconocimiento y Acompañamiento Gestáltico",
-        desc: "",
+        date: "Trabajamos con todos (salas y tipos de organizaciones)",
+        dayName: "6. Intermediación · Salas y Espacios",
+        title: "CANAL DE INTERMEDIACIÓN CON SALAS Y ESPACIOS",
+        desc: "Una red de espacios vigentes que reciben propuestas de artistas adaptadas a su aforo y a sus necesidades.",
         events: [
             {
-                time: "Consulta",
-                title: "Sesión Individual de Terapia",
-                description: "Espacio terapéutico personalizado enfocado en el aquí y ahora, ayudando a resolver bloqueos y potenciar la automaternidad.",
+                time: "Propuesta a medida",
+                title: "Salas y espacios vigentes",
+                description: "Artistas posibles, caché mínimo y máximo según aforo, días de antelación y condiciones de viaje, manutención y alojamiento.",
                 type: "visit",
-                venue: "Sala de Terapia",
+                venue: "Red Soniquete",
             },
             {
-                time: "Gestalt",
-                title: "Acompañamiento en Procesos",
-                description: "Enfoque humanista para transitar duelos, relaciones conflictivas, ansiedad o procesos de cambio personal.",
-                type: "visit",
-                venue: "Sala de Terapia",
+                time: "Promoción opcional",
+                title: "Servicios para la sala",
+                description: "Página web, canales propios, SEO, Meta y redes para asegurar una programación flamenca más sólida y constante.",
+                type: "concert",
+                venue: "Relación B2B",
             },
         ],
     },
@@ -287,8 +287,8 @@ const DAY_THUMBNAILS: { [key: number]: { src: string; caption: string } } = {
         caption: "Conciertos flamencos en el Ateneo de Madrid"
     },
     5: {
-        src: "/imagenes/gestalt/01_gestalt_consulta_intima_1920x1080.jpg",
-        caption: "Acompañamiento Gestalt"
+        src: "/flyers/salas-y-espacios.jpg",
+        caption: "Canal de intermediación con salas de flamenco"
     },
     6: {
         src: "/imagenes/constelaciones/101_constelaciones_circulo_sereno_1920x1080.jpg",
@@ -334,10 +334,10 @@ const DAY_OVERLAY_DETAILS: { [key: number]: { title: string; category: string; d
         date: "Grandes Aforos"
     },
     5: {
-        title: "Terapia Gestalt",
-        category: "ACOMPAÑAMIENTO HUMANISTA",
-        description: "Sesiones terapéuticas presenciales y online de autoconocimiento",
-        date: "Consulta Semanal"
+        title: "Trabajamos con todos (salas y tipos de organizaciones)",
+        category: "6. INTERMEDIACIÓN",
+        description: "Una red de espacios vigentes que reciben propuestas de artistas adaptadas a su aforo y a sus necesidades",
+        date: "Red de Salas"
     },
     6: {
         title: "Constelaciones Familiares",
@@ -379,7 +379,7 @@ const ITINERARY_VIDEOS: { [key: number]: { title: string; filePath: string; yout
         { title: "Vídeo: el flamenco en grandes aforos", filePath: "/videos/itinerario-4.mp4" }
     ],
     5: [
-        { title: "Vídeo Gestalt", filePath: "/videos/itinerario-5.mp4" }
+        { title: "Vídeo: canal de intermediación con salas", filePath: "/videos/itinerario-5.mp4" }
     ],
     6: [
         { title: "Vídeo General", filePath: "/videos/itinerario-6.mp4", isParticular: false },
@@ -415,7 +415,7 @@ const ACTIVITY_FLYERS: { [key: number]: ActivityFlyer[] } = {
         { title: "Flyer Conciertos en el Ateneo y Grandes Salas", imagePath: "/flyers/ateneo-grandes-aforos.jpg" }
     ],
     5: [
-        { title: "Flyer Gestalt", imagePath: "/flyers/gestalt.jpeg" }
+        { title: "Flyer Salas y espacios", imagePath: "/flyers/salas-y-espacios.jpg" }
     ],
     6: [
         { title: "Flyer General", imagePath: "/flyers/constalaciones.jpeg" },
@@ -456,9 +456,9 @@ const ACTIVITY_BOOKING_MESSAGES: { [key: number]: { title: string; subtitle: str
         queryMessage: "Hola, me gustaría información sobre los conciertos flamencos en el Ateneo y grandes salas de soniqueteflamenco.com."
     },
     5: {
-        title: "Terapia Gestalt Individual",
-        subtitle: "Espacio terapéutico personalizado de presencia, integración y autoconocimiento.",
-        queryMessage: "Hola, me gustaría solicitar cita o información para sesiones de Terapia Gestalt."
+        title: "Canal de intermediación con salas y espacios",
+        subtitle: "Propuestas de artistas adaptadas al aforo y necesidades de cada sala, teatro, peña o institución.",
+        queryMessage: "Hola, represento a una sala o entidad y me gustaría información sobre el canal de intermediación de soniqueteflamenco.com."
     },
     6: {
         title: "Talleres de Constelaciones Familiares",
@@ -515,7 +515,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
             case 4:
                 return crmServices.find(s => s.name.toLowerCase().includes("ateneo") || s.name.toLowerCase().includes("grandes salas") || s.name.toLowerCase().includes("grandes aforos"));
             case 5:
-                return crmServices.find(s => s.name.toLowerCase().includes("gestalt"));
+                return crmServices.find(s => s.name.toLowerCase().includes("intermediacion") || s.name.toLowerCase().includes("intermediación") || s.name.toLowerCase().includes("salas"));
             case 6:
                 return crmServices.find(s => s.name.toLowerCase().includes("constelacion"));
             case 7:
@@ -912,6 +912,67 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             </div>
                         )}
 
+                        {day.id === 5 && (
+                            <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
+                                <img
+                                    src="/flyers/salas-y-espacios.jpg"
+                                    alt="Canal de intermediación con salas y espacios"
+                                    className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.65] contrast-[1.05]"
+                                    loading="eager"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#120709]/95 via-[#120709]/65 to-[#120709]/45 pointer-events-none" />
+                                <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
+                                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
+                                        <MapPin className="w-3.5 h-3.5 text-[#D4AF37]" />
+                                        <span>6. Intermediación · soniqueteflamenco.com</span>
+                                    </div>
+                                    <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
+                                        Trabajamos con todos (salas y tipos de organizaciones)
+                                    </h3>
+                                    <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
+                                        «Una red de espacios vigentes que reciben propuestas de artistas adaptadas a su aforo y a sus necesidades.»
+                                    </p>
+                                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm text-stone-100 font-medium">
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-[#C5A059]/35 text-[#E5C378] font-bold">
+                                            ❖ Salas y tablaos
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Teatros, peñas y ateneos
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Administraciones y festivales
+                                        </span>
+                                    </div>
+                                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleBookingTabClick(day.id)}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-[#C5A059] via-[#D4AF37] to-[#B38D45] hover:from-[#D4AF37] hover:to-[#C5A059] text-[#1A0B0D] font-black text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-xl hover:scale-[1.02] transition cursor-pointer"
+                                        >
+                                            <Sparkles className="w-4 h-4 fill-current" />
+                                            <span>Contactar ahora</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setMode(day.id, "summary")}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
+                                        >
+                                            <Play className="w-4 h-4 text-[#E5C378] fill-current" />
+                                            <span>Ver vídeo de la actividad</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setModalFlyer({ src: "/flyers/salas-y-espacios.jpg", title: "Canal de intermediación con salas y espacios" })}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-black/60 hover:bg-black/80 backdrop-blur-md text-white border border-[#C5A059]/40 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl transition cursor-pointer"
+                                        >
+                                            <Maximize2 className="w-4 h-4 text-[#D4AF37]" />
+                                            <span>Ver flyer</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
                         {/* LEFT COLUMN: Vertical event timeline (col-span-7) */}
@@ -1104,8 +1165,44 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 </div>
                             )}
 
+                            {day.id === 5 && (
+                                <div className="space-y-6">
+                                    <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
+                                        <p>
+                                            <strong>Soniqueteflamenco</strong> explora distintos tipos de salas para ofrecerles un canal de intermediación y una selección de artistas disponibles. A cada sala le presentamos una propuesta a su medida: artistas posibles, caché mínimo y máximo según aforo, días de antelación para confirmar y condiciones de viaje, manutención y alojamiento.
+                                        </p>
+                                        <p>
+                                            Cuando ambas partes llegan a un acuerdo, la sala pasa a ser una sala vigente dentro de la red de soniqueteflamenco.com. Desde ese momento sus contactos interactúan con nosotros por WhatsApp, Telegram, email o web, reciben ofertas y resuelven cada contratación de forma ágil, con servicios de promoción opcionales (página web, canales propios, SEO, Meta y redes).
+                                        </p>
+                                        <p>
+                                            Así se consolida una relación business to business con sinergia real, que beneficia a la sala y a Soniqueteflamenco y asegura una programación flamenca más sólida y constante.
+                                        </p>
+                                    </div>
+                                    <ul className="flex flex-wrap gap-2.5 justify-center list-none p-0">
+                                        {[
+                                            "Sala de Flamenco",
+                                            "Tablao Flamenco",
+                                            "Sala de Conciertos",
+                                            "Administración Pública (Ayuntamiento / Diputación / CC.AA.)",
+                                            "Ateneo Cultural",
+                                            "Peña Flamenca",
+                                            "Teatro / Auditorio",
+                                            "Festival de Flamenco",
+                                            "Centro Cultural / Club Social",
+                                        ].map((tipo) => (
+                                            <li
+                                                key={tipo}
+                                                className="border border-[#d9b968] rounded-full px-4 py-1.5 bg-[#fffaf0] text-[#5a3a10] font-semibold text-xs sm:text-sm"
+                                            >
+                                                {tipo}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+
                             {/* Events Vertical Timeline */}
-                            <div className={day.id === 1 || day.id === 2 || day.id === 3 || day.id === 4 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
+                            <div className={day.id === 1 || day.id === 2 || day.id === 3 || day.id === 4 || day.id === 5 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
                                 {day.events.map((evt, index) => (
                                     <div key={index} className="relative">
                                         {/* Timeline Dot Indicator */}
