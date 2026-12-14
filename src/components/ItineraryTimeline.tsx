@@ -170,24 +170,31 @@ const ITIN_DATA: TimelineDay[] = [
     },
     {
         id: 6,
-        date: "Constelaciones",
-        dayName: "Constelaciones Familiares",
-        title: "Sanación Transgeneracional y Ordenación de los Vínculos del Corazón",
-        desc: "",
+        date: "Propuestas de Giras Latinoamérica",
+        dayName: "7. Latinoamérica · Giras Internacionales",
+        title: "GIRAS POR PAÍSES DE LATINOAMÉRICA",
+        desc: "Exploramos la posibilidad de llevar a nuestros artistas al otro lado del Atlántico, siempre que el proyecto sea viable y justo.",
         events: [
             {
-                time: "Talleres",
-                title: "Taller para Constelar y Participar",
-                description: "Representación grupal de dinámicas familiares inconscientes para traer claridad, orden y reconciliación a los lazos.",
-                type: "visit",
-                venue: "Sala Principal",
+                time: "Gira por ciudades",
+                title: "Rentabilidad en destino",
+                description: "Varias ciudades de un mismo país para que el viaje sea rentable.",
+                type: "concert",
+                venue: "Latinoamérica",
             },
             {
-                time: "Sistémica",
-                title: "Mirada y Comprensión Familiar",
-                description: "Ejercicios sistémicos de integración y reconciliación para sanar implicaciones profundas transgeneracionales.",
+                time: "Subvención o mecenas",
+                title: "Apoyo institucional o privado",
+                description: "Un gran festival con apoyo institucional o privado.",
                 type: "visit",
-                venue: "Sala Principal",
+                venue: "Festivales",
+            },
+            {
+                time: "Mínimo garantizado",
+                title: "Protección al artista",
+                description: "Ningún artista debe perder dinero en la gira.",
+                type: "concert",
+                venue: "Acuerdo justo",
             },
         ],
     },
@@ -291,8 +298,8 @@ const DAY_THUMBNAILS: { [key: number]: { src: string; caption: string } } = {
         caption: "Canal de intermediación con salas de flamenco"
     },
     6: {
-        src: "/imagenes/constelaciones/101_constelaciones_circulo_sereno_1920x1080.jpg",
-        caption: "Constelaciones Familiares"
+        src: "/flyers/giras-latinoamerica.jpg",
+        caption: "Giras de flamenco por Latinoamérica"
     },
     7: {
         src: "/imagenes/encuentro_mujeres/01_encuentro_mujeres_movimiento_naturaleza.jpeg",
@@ -340,10 +347,10 @@ const DAY_OVERLAY_DETAILS: { [key: number]: { title: string; category: string; d
         date: "Red de Salas"
     },
     6: {
-        title: "Constelaciones Familiares",
-        category: "TERAPIA SISTÉMICA",
-        description: "Talleres vivenciales para ordenar e integrar los vínculos amorosos",
-        date: "Talleres Populares"
+        title: "Propuestas de Giras Latinoamérica",
+        category: "7. LATINOAMÉRICA",
+        description: "Exploramos la posibilidad de llevar a nuestros artistas al otro lado del Atlántico, siempre que el proyecto sea viable y justo",
+        date: "Giras Internacionales"
     },
     7: {
         title: "Encuentros de Mujeres",
@@ -382,8 +389,7 @@ const ITINERARY_VIDEOS: { [key: number]: { title: string; filePath: string; yout
         { title: "Vídeo: canal de intermediación con salas", filePath: "/videos/itinerario-5.mp4" }
     ],
     6: [
-        { title: "Vídeo General", filePath: "/videos/itinerario-6.mp4", isParticular: false },
-        { title: "Vídeo Particular", filePath: "/videos/constelacionesparticular.mp4", isParticular: true }
+        { title: "Vídeo: giras por Latinoamérica", filePath: "/videos/itinerario-6.mp4" }
     ],
     7: [
         { title: "Vídeo Encuentros", filePath: "/videos/itinerario-7.mp4" }
@@ -418,8 +424,7 @@ const ACTIVITY_FLYERS: { [key: number]: ActivityFlyer[] } = {
         { title: "Flyer Salas y espacios", imagePath: "/flyers/salas-y-espacios.jpg" }
     ],
     6: [
-        { title: "Flyer General", imagePath: "/flyers/constalaciones.jpeg" },
-        { title: "Flyer Particular", imagePath: "/flyers/constelaciones_familiares_particular.jpg" }
+        { title: "Flyer Giras Latinoamérica", imagePath: "/flyers/giras-latinoamerica.jpg" }
     ],
     7: [
         { title: "Flyer Encuentros", imagePath: "/flyers/encuentros_mujeres.jpeg" }
@@ -461,9 +466,9 @@ const ACTIVITY_BOOKING_MESSAGES: { [key: number]: { title: string; subtitle: str
         queryMessage: "Hola, represento a una sala o entidad y me gustaría información sobre el canal de intermediación de soniqueteflamenco.com."
     },
     6: {
-        title: "Talleres de Constelaciones Familiares",
-        subtitle: "Representación sistémica y sanación profunda de los vínculos familiares.",
-        queryMessage: "Hola, me gustaría consultar y reservar plaza para el Taller de Constelaciones Familiares."
+        title: "Propuestas de Giras Latinoamérica",
+        subtitle: "Giras por varias ciudades, subvenciones o mecenas y acuerdos justos con mínimo garantizado para los artistas.",
+        queryMessage: "Hola, me gustaría información o proponer una gira de flamenco en Latinoamérica con soniqueteflamenco.com."
     },
     7: {
         title: "Encuentros de Mujeres",
@@ -517,7 +522,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
             case 5:
                 return crmServices.find(s => s.name.toLowerCase().includes("intermediacion") || s.name.toLowerCase().includes("intermediación") || s.name.toLowerCase().includes("salas"));
             case 6:
-                return crmServices.find(s => s.name.toLowerCase().includes("constelacion"));
+                return crmServices.find(s => s.name.toLowerCase().includes("latinoamerica") || s.name.toLowerCase().includes("latinoamérica") || s.name.toLowerCase().includes("gira"));
             case 7:
                 return crmServices.find(s => s.name.toLowerCase().includes("mujeres"));
             case 8:
@@ -973,6 +978,67 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             </div>
                         )}
 
+                        {day.id === 6 && (
+                            <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
+                                <img
+                                    src="/flyers/giras-latinoamerica.jpg"
+                                    alt="Giras de flamenco por países de Latinoamérica"
+                                    className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.65] contrast-[1.05]"
+                                    loading="eager"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#120709]/95 via-[#120709]/65 to-[#120709]/45 pointer-events-none" />
+                                <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
+                                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
+                                        <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+                                        <span>7. Latinoamérica · soniqueteflamenco.com</span>
+                                    </div>
+                                    <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
+                                        Propuestas de Giras Latinoamérica
+                                    </h3>
+                                    <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
+                                        «Exploramos la posibilidad de llevar a nuestros artistas al otro lado del Atlántico, siempre que el proyecto sea viable y justo.»
+                                    </p>
+                                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm text-stone-100 font-medium">
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-[#C5A059]/35 text-[#E5C378] font-bold">
+                                            ✈ Gira por ciudades
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Subvención o mecenas
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Mínimo garantizado
+                                        </span>
+                                    </div>
+                                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleBookingTabClick(day.id)}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-[#C5A059] via-[#D4AF37] to-[#B38D45] hover:from-[#D4AF37] hover:to-[#C5A059] text-[#1A0B0D] font-black text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-xl hover:scale-[1.02] transition cursor-pointer"
+                                        >
+                                            <Sparkles className="w-4 h-4 fill-current" />
+                                            <span>Contactar ahora</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setMode(day.id, "summary")}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
+                                        >
+                                            <Play className="w-4 h-4 text-[#E5C378] fill-current" />
+                                            <span>Ver vídeo de la actividad</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setModalFlyer({ src: "/flyers/giras-latinoamerica.jpg", title: "Giras de flamenco por Latinoamérica" })}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-black/60 hover:bg-black/80 backdrop-blur-md text-white border border-[#C5A059]/40 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl transition cursor-pointer"
+                                        >
+                                            <Maximize2 className="w-4 h-4 text-[#D4AF37]" />
+                                            <span>Ver flyer</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
                         {/* LEFT COLUMN: Vertical event timeline (col-span-7) */}
@@ -1201,8 +1267,38 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 </div>
                             )}
 
+                            {day.id === 6 && (
+                                <div className="space-y-6">
+                                    <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
+                                        <p>
+                                            <strong>Llevar artistas fuera de España solo es viable de dos formas.</strong> La primera: una gira por varias ciudades de un mismo país, para que el viaje sea rentable y beneficie a los artistas. La segunda: conseguir una subvención gubernamental para un gran festival, algo que requiere contactos, o contar con un mecenas.
+                                        </p>
+                                        <p>
+                                            Toda gira exige un acuerdo justo con los artistas, con un mínimo económico garantizado y protección para que no pierdan dinero, y una campaña intensa en redes sociales, prensa, publicidad digital y email para dar a conocer los eventos en destino.
+                                        </p>
+                                        <p>
+                                            Supone mucho trabajo en destino: conocer las principales salas y auditorios del país y cerrar fechas que hagan viable la gira. Es un camino exigente: solo si resulta rentable ganan por igual los artistas, las salas y Soniqueteflamenco.
+                                        </p>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Gira por ciudades</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Varias ciudades de un mismo país para que el viaje sea rentable.</p>
+                                        </div>
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Subvención o mecenas</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Un gran festival con apoyo institucional o privado.</p>
+                                        </div>
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Mínimo garantizado</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Ningún artista debe perder dinero en la gira.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Events Vertical Timeline */}
-                            <div className={day.id === 1 || day.id === 2 || day.id === 3 || day.id === 4 || day.id === 5 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
+                            <div className={day.id === 1 || day.id === 2 || day.id === 3 || day.id === 4 || day.id === 5 || day.id === 6 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
                                 {day.events.map((evt, index) => (
                                     <div key={index} className="relative">
                                         {/* Timeline Dot Indicator */}
@@ -1540,168 +1636,6 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
 
 
                         </div>
-
-                        {/* Bloque Informativo exclusivo de la Actividad 6: Constelaciones Familiares en Fuenlabrada */}
-                        {day.id === 6 && (
-                            <div id="constelaciones-familiares" className="lg:col-span-12 mt-6 pt-8 border-t border-[#C5A059]/25 scroll-mt-24">
-                                <div className="max-w-4xl mx-auto space-y-8">
-                                    <div className="text-center mb-8">
-                                        <span className="text-xs uppercase tracking-widest text-[#96680E] font-extrabold block mb-2">
-                                            Terapia Sistémica & Crecimiento Personal
-                                        </span>
-                                        <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#800020]">
-                                            Constelaciones Familiares en Fuenlabrada
-                                        </h2>
-                                        <p className="text-sm sm:text-base text-stone-600 font-medium mt-2 max-w-2xl mx-auto">
-                                            Sanación de vínculos, reconciliación con el sistema familiar y orden consciente
-                                        </p>
-                                    </div>
-
-                                    {/* Card principal explicativa */}
-                                    <div className="bg-white p-6 sm:p-10 rounded-2xl border border-[#C5A059]/25 shadow-sm space-y-5 text-stone-700 leading-relaxed font-sans text-sm sm:text-base">
-                                        <p>
-                                            Las <strong className="text-stone-900 font-semibold">Constelaciones Familiares</strong> son una poderosa herramienta terapéutica vivencial orientada a mirar con profundidad, claridad y respeto las dinámicas inconscientes, lealtades invisibles y bloqueos emocionales que heredamos de nuestro sistema familiar.
-                                        </p>
-                                        <p>
-                                            En el <strong className="text-stone-900 font-semibold">Centro de Yoga Salvadora Conesa en Fuenlabrada</strong> organizamos talleres mensuales guiados por <strong className="text-stone-900 font-semibold">Salvadora Conesa</strong>, facilitadora con más de 26 años de experiencia como terapeuta Gestalt y acompañamiento en desarrollo personal. En un ambiente cálido, confidencial y sin juicios, permitimos que lo oculto o desordenado encuentre su lugar de paz, dignidad y reconciliación.
-                                        </p>
-                                        <p>
-                                            Durante el taller se puede participar en dos modalidades complementarias:
-                                        </p>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-2">
-                                            <div className="bg-[#FAF9F6] p-4 rounded-xl border border-stone-200">
-                                                <h4 className="font-serif text-[#800020] font-bold text-base mb-1">
-                                                    1. Constelar (Asunto propio · 60 €)
-                                                </h4>
-                                                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                                                    Para trabajar un tema personal, síntoma físico o emocional, dificultad de relación familiar o de pareja, o un bloqueo laboral que desees esclarecer y liberar desde el origen sistémico.
-                                                </p>
-                                            </div>
-                                            <div className="bg-[#FAF9F6] p-4 rounded-xl border border-stone-200">
-                                                <h4 className="font-serif text-[#800020] font-bold text-base mb-1">
-                                                    2. Participar / Representar (20 €)
-                                                </h4>
-                                                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                                                    Para asistir como representante u observador activo dentro del campo grupal. Es una vivencia sumamente enriquecedora y sanadora que aporta comprensiones profundas para la propia historia.
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <p>
-                                            No es necesario tener experiencia previa en terapia, psicología ni haber asistido antes a constelaciones o clases de yoga.
-                                        </p>
-                                        <p className="font-medium text-stone-800">
-                                            El taller se realiza en grupos reducidos con plazas limitadas para garantizar un espacio de máxima confianza, intimidad y cuidado.
-                                        </p>
-
-                                        {/* Grid de 4 detalles: Fecha, Horario, Lugar, Precios */}
-                                        <div className="pt-6 mt-6 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                            <div className="flex items-start gap-3 bg-[#FAF9F6] p-4 rounded-xl border border-stone-200/70">
-                                                <Calendar className="w-5 h-5 text-[#800020] shrink-0 mt-0.5" />
-                                                <div>
-                                                    <span className="block text-[11px] uppercase tracking-wider text-stone-500 font-bold">
-                                                        Próxima sesión
-                                                    </span>
-                                                    <span className="text-xs sm:text-sm font-semibold text-stone-800">
-                                                        Sábado 14 de Noviembre de 2026
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-start gap-3 bg-[#FAF9F6] p-4 rounded-xl border border-stone-200/70">
-                                                <Clock className="w-5 h-5 text-[#800020] shrink-0 mt-0.5" />
-                                                <div>
-                                                    <span className="block text-[11px] uppercase tracking-wider text-stone-500 font-bold">
-                                                        Horario
-                                                    </span>
-                                                    <span className="text-xs sm:text-sm font-semibold text-stone-800">
-                                                        10:00 a 14:00 h (4 horas)
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-start gap-3 bg-[#FAF9F6] p-4 rounded-xl border border-stone-200/70">
-                                                <MapPin className="w-5 h-5 text-[#800020] shrink-0 mt-0.5" />
-                                                <div>
-                                                    <span className="block text-[11px] uppercase tracking-wider text-stone-500 font-bold">
-                                                        Lugar
-                                                    </span>
-                                                    <span className="text-xs sm:text-sm font-semibold text-stone-800">
-                                                        Centro de Yoga Salvadora Conesa
-                                                    </span>
-                                                    <span className="block text-[11px] text-stone-500">
-                                                        Calle Holanda, 1, Fuenlabrada
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-start gap-3 bg-[#FAF9F6] p-4 rounded-xl border border-stone-200/70">
-                                                <Sparkles className="w-5 h-5 text-[#800020] shrink-0 mt-0.5" />
-                                                <div>
-                                                    <span className="block text-[11px] uppercase tracking-wider text-stone-500 font-bold">
-                                                        Aportación
-                                                    </span>
-                                                    <span className="text-xs sm:text-sm font-semibold text-stone-800">
-                                                        Constelar: 60 € · Participar: 20 €
-                                                    </span>
-                                                    <span className="block text-[11px] text-stone-500">
-                                                        Plazas limitadas
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Botón CTA Reserva y Consulta */}
-                                        <div className="pt-4 text-center">
-                                            <button
-                                                type="button"
-                                                onClick={() => triggerCrmChat("Hola, me gustaría consultar y reservar plaza para el Taller de Constelaciones Familiares del Sábado 14 de Noviembre de 2026 (10:00 a 14:00).", true)}
-                                                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-[#800020] hover:bg-[#800020]/90 text-white text-xs sm:text-sm font-bold uppercase tracking-wider rounded-xl shadow-md shadow-[#800020]/15 hover:scale-102 active:scale-98 transition duration-200 cursor-pointer"
-                                            >
-                                                <Calendar className="w-4 h-4" />
-                                                Consultar próxima fecha / Reservar plaza
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    {/* Bloque Reseña / Testimonio destacado sobre Constelaciones Familiares */}
-                                    <div className="bg-gradient-to-br from-[#FAF9F6] via-white to-[#F5F2EB] p-6 sm:p-8 rounded-2xl border-2 border-[#C5A059]/35 shadow-md">
-                                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-[#C5A059]/20">
-                                            <div className="flex items-center gap-2">
-                                                <span className="inline-flex items-center gap-1.5 bg-[#800020]/10 text-[#800020] text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full border border-[#800020]/20">
-                                                    <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" />
-                                                    Reseña verificada · Taller de Constelaciones
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-1 text-amber-500" aria-label="Valoración 5 de 5 estrellas">
-                                                {[...Array(5)].map((_, i) => (
-                                                    <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                                                ))}
-                                                <span className="text-xs font-extrabold text-stone-700 ml-1">5.0 / 5</span>
-                                            </div>
-                                        </div>
-
-                                        <blockquote className="mt-4 text-stone-800 text-sm sm:text-base leading-relaxed italic font-serif">
-                                            “Participar en el taller de Constelaciones Familiares con Salvadora en Fuenlabrada ha supuesto un antes y un después en mi manera de ver mi historia y mis vínculos familiares. La sensibilidad, el respeto y la maestría con la que Salvadora sostiene al grupo te hace sentir en un entorno de absoluta confianza y recogimiento desde el primer instante. Pude liberar un bloqueo que llevaba años arrastrando y volver a casa con una paz interior y una ligereza que no sentía desde hacía mucho tiempo. Es una experiencia sumamente sanadora que recomiendo de corazón a cualquier persona que busque reconciliarse y avanzar.”
-                                        </blockquote>
-
-                                        <div className="mt-4 pt-3 border-t border-stone-200/60 flex items-center justify-between flex-wrap gap-2">
-                                            <div>
-                                                <cite className="not-italic font-bold text-stone-900 text-sm font-sans block">
-                                                    Carmen R.
-                                                </cite>
-                                                <span className="text-xs text-stone-500 font-sans">
-                                                    Participante en el Taller de Constelaciones Familiares · Centro de Yoga Salvadora Conesa (Fuenlabrada)
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
-                                                <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-                                                <span>Asistencia verificada al taller</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
 
                         {day.id === 9 && (
                             <div className="lg:col-span-12 mt-6 pt-8 border-t border-[#C5A059]/25">
