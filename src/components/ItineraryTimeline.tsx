@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Music, MapPin, Calendar, Clock, Utensils, CheckCircle, MessageSquare, Maximize2, X, Sparkles, PhoneCall, ArrowUpRight, Star } from "lucide-react";
+import { Music, MapPin, Calendar, Clock, Utensils, CheckCircle, MessageSquare, Maximize2, X, Sparkles, PhoneCall, ArrowUpRight, Star, Play } from "lucide-react";
 import { triggerCrmChat } from "@/components/ChatBubbleWidget";
 import { triggerVapiCall } from "@/components/VapiCallModal";
 import { isPorWassapEnabled, isPorVapiEnabled } from "@/lib/featureFlags";
@@ -27,31 +27,31 @@ interface TimelineDay {
 const ITIN_DATA: TimelineDay[] = [
     {
         id: 1,
-        date: "Yoga",
-        dayName: "Hatha Yoga & Yoga Nidra",
-        title: "Prácticas de Alineación Física, Respiración y Relajación Mental Consciente",
-        desc: "",
+        date: "Contratación directa con artistas",
+        dayName: "2. Artistas · Contratación Directa",
+        title: "CONTRATACIÓN DIRECTA CON ARTISTAS FLAMENCOS",
+        desc: "Promoción y contratación de eventos directa con el artista, a través de un canal ágil y sin intermediarios.",
         events: [
             {
-                time: "Semanal",
-                title: "Hatha Yoga",
-                description: "Hatha Yoga con enfoque terapéutico: consiste en una primera parte de activación, gimnasia o estiramientos; una segunda parte de práctica de asanas (posturas que se mantienen estáticas durante un minuto aproximadamente y te aporta diferentes beneficios); y terminamos siempre con una relajación.",
+                time: "Canal directo",
+                title: "Web, Instagram, Telegram, WhatsApp y email",
+                description: "Web, Instagram, Telegram, WhatsApp y email, sin intermediarios.",
                 type: "visit",
-                venue: "Sala Principal",
+                venue: "Sin intermediarios",
             },
             {
-                time: "Vídeos",
-                title: "Yoga del Conocimiento",
-                description: "Actualmente solo se realiza a través de vídeos informativos.",
-                type: "visit",
-                venue: "Online",
+                time: "Condiciones claras",
+                title: "Caché y condiciones del artista",
+                description: "Caché según aforo, antelación, viaje, manutención y alojamiento.",
+                type: "concert",
+                venue: "Representación vigente",
             },
             {
-                time: "Sesiones",
-                title: "Yoga Nidra",
-                description: "El yoga del sueño psíquico. Una técnica de meditación y relajación profunda que equivale a varias horas de sueño para regenerar el sistema nervioso.",
-                type: "visit",
-                venue: "Sala Principal",
+                time: "Promoción y festivales",
+                title: "Visibilidad y actuaciones",
+                description: "Web, SEO, Meta y redes; actuación en nuestros festivales.",
+                type: "concert",
+                venue: "Festivales Soniquete",
             },
         ],
     },
@@ -256,8 +256,8 @@ interface ItineraryTimelineProps {
 
 const DAY_THUMBNAILS: { [key: number]: { src: string; caption: string } } = {
     1: {
-        src: "/imagenes/gong/01_presentacion_terapeutas_1920x1080.jpg",
-        caption: "Nagna Yoga & Yoga Nidra"
+        src: "/flyers/contratacion-directa-artistas.jpg",
+        caption: "Contratación directa con artistas flamencos"
     },
     2: {
         src: "/imagenes/meditacion/01_meditacion_silencio_ventana_1920x1080.jpg",
@@ -295,10 +295,10 @@ const DAY_THUMBNAILS: { [key: number]: { src: string; caption: string } } = {
 
 const DAY_OVERLAY_DETAILS: { [key: number]: { title: string; category: string; description: string; date: string } } = {
     1: {
-        title: "Nagna Yoga & Nidra",
-        category: "ALINEACIÓN Y SUEÑO CONSCIENTE",
-        description: "Clases semanales para calmar la mente y reequilibrar el sistema muscular",
-        date: "Clases Semanales"
+        title: "Contratación directa con artistas",
+        category: "2. ARTISTAS · SIN INTERMEDIARIOS",
+        description: "Promoción y contratación de eventos directa con el artista, a través de un canal ágil y sin intermediarios",
+        date: "Canal directo"
     },
     2: {
         title: "Kundalini & Meditaciones",
@@ -352,7 +352,7 @@ const DAY_OVERLAY_DETAILS: { [key: number]: { title: string; category: string; d
 
 const ITINERARY_VIDEOS: { [key: number]: { title: string; filePath: string; youtubeUrl?: string; isParticular?: boolean }[] } = {
     1: [
-        { title: "Vídeo Nagna Yoga", filePath: "/videos/itinerario-1.mp4" }
+        { title: "Vídeo: contratación directa con artistas", filePath: "/videos/itinerario-1.mp4" }
     ],
     2: [
         { title: "Vídeo Kundalini", filePath: "/videos/itinerario-2.mp4" }
@@ -389,7 +389,7 @@ interface ActivityFlyer {
 
 const ACTIVITY_FLYERS: { [key: number]: ActivityFlyer[] } = {
     1: [
-        { title: "Flyer Yoga", imagePath: "/flyers/yoga.jpeg" }
+        { title: "Flyer Contratación directa con artistas", imagePath: "/flyers/contratacion-directa-artistas.jpg" }
     ],
     2: [
         { title: "Flyer Meditación", imagePath: "/flyers/meditacion.jpeg" }
@@ -423,9 +423,9 @@ const ACTIVITY_FLYERS: { [key: number]: ActivityFlyer[] } = {
 
 const ACTIVITY_BOOKING_MESSAGES: { [key: number]: { title: string; subtitle: string; queryMessage: string } } = {
     1: {
-        title: "Nagna Yoga & Yoga Nidra",
-        subtitle: "Prácticas de alineación corporal, respiración terapéutica y sueño psíquico reparador.",
-        queryMessage: "Hola, me gustaría consultar horarios y reservar plaza para Nagna Yoga / Yoga Nidra."
+        title: "Contratación directa con artistas flamencos",
+        subtitle: "Promoción y contratación de eventos directa con el artista, a través de un canal ágil y sin intermediarios.",
+        queryMessage: "Hola, soy artista o representante y me gustaría información sobre la contratación directa con artistas en soniqueteflamenco.com."
     },
     2: {
         title: "Kundalini Yoga & Meditación Guiada",
@@ -494,7 +494,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
         if (!crmServices || crmServices.length === 0) return undefined;
         switch (dayId) {
             case 1:
-                return crmServices.find(s => s.name.toLowerCase().includes("hatha yoga"));
+                return crmServices.find(s => s.name.toLowerCase().includes("contratacion") || s.name.toLowerCase().includes("contratación") || s.name.toLowerCase().includes("artista"));
             case 2:
                 return crmServices.find(s => s.name.toLowerCase().includes("meditacion") || s.name.toLowerCase().includes("kundalini"));
             case 3:
@@ -609,7 +609,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             }`}
                     >
                         <span className="block font-serif text-base md:text-lg">{day.id}</span>
-                        <span className="block text-[10px] md:text-xs uppercase tracking-wider mt-0.5 font-semibold">{day.date}</span>
+                        <span className="block text-[9px] md:text-[10px] uppercase tracking-wider mt-0.5 font-semibold leading-tight">{day.date}</span>
                     </button>
                 ))}
             </div>
@@ -654,7 +654,69 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                 const effectiveVideoSrc = currentVideoObj?.src || null;
 
                 return (
-                    <div key={day.id} className="animate-fadeIn grid grid-cols-1 lg:grid-cols-12 gap-8 px-4 sm:px-0 items-start">
+                    <div key={day.id} className="animate-fadeIn space-y-8 px-4 sm:px-0">
+                        {day.id === 1 && (
+                            <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
+                                <img
+                                    src="/flyers/contratacion-directa-artistas.jpg"
+                                    alt="Artistas Flamencos - Contratación directa sin intermediarios"
+                                    className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.65] contrast-[1.05]"
+                                    loading="eager"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#120709]/95 via-[#120709]/65 to-[#120709]/45 pointer-events-none" />
+                                <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
+                                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
+                                        <Music className="w-3.5 h-3.5 text-[#D4AF37]" />
+                                        <span>2. Artistas · soniqueteflamenco.com</span>
+                                    </div>
+                                    <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
+                                        Contratación directa con artistas flamencos
+                                    </h3>
+                                    <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
+                                        «Promoción y contratación de eventos directa con el artista, a través de un canal ágil y sin intermediarios.»
+                                    </p>
+                                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm text-stone-100 font-medium">
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-[#C5A059]/35 text-[#E5C378] font-bold">
+                                            ♪ Canal directo
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Web, Instagram, Telegram, WhatsApp y email
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/50 backdrop-blur-sm border border-white/15">
+                                            Condiciones claras según aforo
+                                        </span>
+                                    </div>
+                                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleBookingTabClick(day.id)}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-[#C5A059] via-[#D4AF37] to-[#B38D45] hover:from-[#D4AF37] hover:to-[#C5A059] text-[#1A0B0D] font-black text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-xl hover:scale-[1.02] transition cursor-pointer"
+                                        >
+                                            <Sparkles className="w-4 h-4 fill-current" />
+                                            <span>Contactar ahora</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setMode(day.id, "summary")}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
+                                        >
+                                            <Play className="w-4 h-4 text-[#E5C378] fill-current" />
+                                            <span>Ver vídeo de la actividad</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setModalFlyer({ src: "/flyers/contratacion-directa-artistas.jpg", title: "Artistas Flamencos - Contratación directa" })}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-black/60 hover:bg-black/80 backdrop-blur-md text-white border border-[#C5A059]/40 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl transition cursor-pointer"
+                                        >
+                                            <Maximize2 className="w-4 h-4 text-[#D4AF37]" />
+                                            <span>Ver flyer</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
                         {/* LEFT COLUMN: Vertical event timeline (col-span-7) */}
                         <div className="lg:col-span-7 space-y-6">
@@ -726,8 +788,38 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 </div>
                             )}
 
+                            {day.id === 1 && (
+                                <div className="space-y-6">
+                                    <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
+                                        <p>
+                                            <strong>Soniqueteflamenco</strong> recibe solicitudes directas de artistas por la web, Instagram, Telegram y WhatsApp, y abre un canal de contacto con quienes quieren trabajar con soniqueteflamenco.com. Junto al artista se revisan sus condiciones: caché mínimo y máximo según aforo, días de antelación, viaje, manutención y alojamiento. Con el acuerdo, el artista pasa a ser su propio representante vigente.
+                                        </p>
+                                        <p>
+                                            Mantenemos con cada artista un canal directo por WhatsApp, Telegram, email o web, le damos visibilidad con entrevistas y enlaces a YouTube en nuestra web y, para cada acción de promoción, pedimos su conformidad y reunimos su material: dossier, fotos, vídeos, biografía y documentación técnica.
+                                        </p>
+                                        <p>
+                                            Ofrecemos servicios de promoción (página web, canales propios, SEO, publicidad en Meta y redes). Quien contrate su web o una promoción especial actuará en uno de nuestros festivales. Así se consolida una relación business to business en la que dialogamos solo con el artista o con la persona que designe.
+                                        </p>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Canal directo</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Web, Instagram, Telegram, WhatsApp y email, sin intermediarios.</p>
+                                        </div>
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Condiciones claras</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Caché según aforo, antelación, viaje, manutención y alojamiento.</p>
+                                        </div>
+                                        <div className="bg-[#15201c] rounded-xl p-5 text-[#e8e4da]">
+                                            <h4 className="font-serif text-[#e9c168] text-xl font-bold mb-1.5">Promoción y festivales</h4>
+                                            <p className="text-xs sm:text-sm leading-relaxed">Web, SEO, Meta y redes; actuación en nuestros festivales.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Events Vertical Timeline */}
-                            <div className="relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6">
+                            <div className={day.id === 1 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
                                 {day.events.map((evt, index) => (
                                     <div key={index} className="relative">
                                         {/* Timeline Dot Indicator */}
@@ -1629,6 +1721,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             </div>
                         )}
 
+                        </div>
                     </div>
                 );
             })}
