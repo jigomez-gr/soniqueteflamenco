@@ -57,9 +57,9 @@ const ITIN_DATA: TimelineDay[] = [
     },
     {
         id: 2,
-        date: "CONTRATACIÓN CON ARTISTAS A TRAVÉS REPRESENTANTE (EVENTOS FLAMENCOS)",
+        date: "CONTRATACIÓN ARTISTAS y REPRESENTANTE (EVENTOS FLAMENCOS)",
         dayName: "2. Representantes · Canal Profesional",
-        title: "CONTRATACIÓN CON ARTISTAS A TRAVÉS REPRESENTANTE (EVENTOS FLAMENCOS)",
+        title: "CONTRATACIÓN ARTISTAS Y REPRESENTANTE (EVENTOS FLAMENCOS)",
         desc: "Promoción y contratación de eventos a través del representante, que es nuestro único interlocutor cuando hay representación activa.",
         events: [
             {
@@ -87,15 +87,15 @@ const ITIN_DATA: TimelineDay[] = [
     },
     {
         id: 3,
-        date: "NUESTROS ARTISTAS de soniqueteflamenco.com",
-        dayName: "3. Nuestros Artistas · soniqueteflamenco.com",
-        title: "NUESTROS ARTISTAS DE SONIQUETEFLAMENCO.COM",
+        date: "ESTOS SON NUESTROS ARTISTAS",
+        dayName: "3. Estos son Nuestros Artistas · soniqueteflamenco.com",
+        title: "ESTOS SON NUESTROS ARTISTAS",
         desc: "Conoce a los artistas flamencos de soniqueteflamenco.com: cante, baile, guitarra y percusión disponibles para eventos y festivales.",
         events: [],
     },
     {
         id: 4,
-        date: "Consultar y Contratar Artistas y Eventos Flamencos",
+        date: "ARTISTAS DEL MES",
         dayName: "4. Artistas del Mes · Eventos Flamencos",
         title: "ARTISTAS DEL MES",
         desc: "Cada mes destacamos a uno o a varios artistas flamencos, activando un conjunto de acciones de difusión y promoción exclusivas para impulsar su carrera.",
@@ -268,11 +268,11 @@ const DAY_THUMBNAILS: { [key: number]: { src: string; caption: string } } = {
     },
     2: {
         src: "/flyers/contratacion-representantes.jpg",
-        caption: "Contratación con artistas a través representante (eventos flamencos)"
+        caption: "Contratación artistas y representante (eventos flamencos)"
     },
     3: {
         src: "/flyers/artistas-del-mes.jpg",
-        caption: "Nuestros Artistas de soniqueteflamenco.com"
+        caption: "Estos son nuestros artistas"
     },
     4: {
         src: "/flyers/artistas-del-mes.jpg",
@@ -304,19 +304,19 @@ const DAY_OVERLAY_DETAILS: { [key: number]: { title: string; category: string; d
         date: "Canal directo"
     },
     2: {
-        title: "Contratación con artistas a través representante (eventos flamencos)",
+        title: "Contratación artistas y representante (eventos flamencos)",
         category: "2. REPRESENTANTES · DIÁLOGO EXCLUSIVO",
         description: "Promoción y contratación de eventos a través del representante, que es nuestro único interlocutor cuando hay representación activa",
         date: "Canal B2B"
     },
     3: {
-        title: "Nuestros Artistas de soniqueteflamenco.com",
-        category: "3. NUESTROS ARTISTAS",
+        title: "Estos son nuestros artistas",
+        category: "3. ESTOS SON NUESTROS ARTISTAS",
         description: "Elenco de artistas flamencos de soniqueteflamenco.com",
         date: "Nuestros Artistas"
     },
     4: {
-        title: "Consultar y Contratar Artistas y Eventos Flamencos",
+        title: "ARTISTAS DEL MES",
         category: "4. ARTISTAS DEL MES",
         description: "Cada mes destacamos a uno o a varios artistas flamencos con acciones de difusión y promoción exclusivas",
         date: "Artistas del Mes"
@@ -411,17 +411,17 @@ const ACTIVITY_BOOKING_MESSAGES: { [key: number]: { title: string; subtitle: str
         queryMessage: "Hola, soy artista o representante y me gustaría información sobre la contratación directa con artistas en soniqueteflamenco.com."
     },
     2: {
-        title: "Contratación con artistas a través representante (eventos flamencos)",
+        title: "Contratación artistas y representante (eventos flamencos)",
         subtitle: "Promoción y contratación de eventos a través del representante, único interlocutor cuando hay representación activa.",
         queryMessage: "Hola, soy representante de artistas y me gustaría información sobre el canal de representantes en soniqueteflamenco.com."
     },
     3: {
-        title: "Nuestros Artistas de soniqueteflamenco.com",
+        title: "Estos son nuestros artistas",
         subtitle: "Consulta nuestro catálogo de artistas flamencos disponibles en soniqueteflamenco.com.",
         queryMessage: "Hola, me gustaría conocer más sobre los artistas de soniqueteflamenco.com."
     },
     4: {
-        title: "Consultar y Contratar Artistas y Eventos Flamencos",
+        title: "Artistas del Mes",
         subtitle: "Artistas del mes, entrevistas exclusivas, difusión en redes y contratación de eventos flamencos.",
         queryMessage: "Hola, me gustaría consultar o contratar artistas y eventos flamencos en soniqueteflamenco.com."
     },
@@ -722,7 +722,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                         <span>2. Representantes · soniqueteflamenco.com</span>
                                     </div>
                                     <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
-                                        Contratación con artistas a través representante (eventos flamencos)
+                                        Contratación artistas y representante (eventos flamencos)
                                     </h3>
                                     <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
                                         «Promoción y contratación de eventos a través del representante, que es nuestro único interlocutor cuando hay representación activa.»
@@ -780,10 +780,10 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
                                     <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
                                         <Star className="w-3.5 h-3.5 text-[#D4AF37]" />
-                                        <span>3. Nuestros Artistas · soniqueteflamenco.com</span>
+                                        <span>3. Estos son nuestros artistas · soniqueteflamenco.com</span>
                                     </div>
                                     <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
-                                        Nuestros Artistas de soniqueteflamenco.com
+                                        Estos son nuestros artistas
                                     </h3>
                                     <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
                                         «Conoce al elenco de artistas flamencos de soniqueteflamenco.com disponibles para eventos, tablaos y festivales.»
@@ -817,7 +817,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                         <span>4. Artistas del Mes · soniqueteflamenco.com</span>
                                     </div>
                                     <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
-                                        Consultar y Contratar Artistas y Eventos Flamencos
+                                        Artistas del Mes
                                     </h3>
                                     <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
                                         «Cada mes destacamos a uno o a varios artistas flamencos, activando un conjunto de acciones de difusión y promoción exclusivas para impulsar su carrera.»
