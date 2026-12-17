@@ -588,7 +588,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                         onClick={() => {
                             setActiveDay(day.id);
                         }}
-                        className={`pb-3 text-center border-b-2 text-sm transition-all focus:outline-none w-full ${activeDay === day.id
+                        className={`flex flex-col items-center justify-start pb-3 text-center border-b-2 text-sm transition-all focus:outline-none w-full ${activeDay === day.id
                             ? "border-[#800020] text-[#800020] font-bold"
                             : "border-transparent text-[#1C1C1C]/60 hover:text-[#800020]"
                             }`}
