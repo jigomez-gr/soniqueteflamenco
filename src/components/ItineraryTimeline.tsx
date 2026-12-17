@@ -27,9 +27,9 @@ interface TimelineDay {
 const ITIN_DATA: TimelineDay[] = [
     {
         id: 1,
-        date: "Contratación directa con artistas",
-        dayName: "2. Artistas · Contratación Directa",
-        title: "CONTRATACIÓN DIRECTA CON ARTISTAS FLAMENCOS",
+        date: "CONTRATACIÓN DIRECTA CON ARTISTAS (EVENTOS FLAMENCOS)",
+        dayName: "1. Artistas · Contratación Directa",
+        title: "CONTRATACIÓN DIRECTA CON ARTISTAS (EVENTOS FLAMENCOS)",
         desc: "Promoción y contratación de eventos directa con el artista, a través de un canal ágil y sin intermediarios.",
         events: [
             {
@@ -57,9 +57,9 @@ const ITIN_DATA: TimelineDay[] = [
     },
     {
         id: 2,
-        date: "Contratación a través representante",
-        dayName: "3. Representantes · Canal Profesional",
-        title: "EL CANAL DEL REPRESENTANTE DE ARTISTAS FLAMENCOS",
+        date: "CONTRATACIÓN CON ARTISTAS A TRAVÉS REPRESENTANTE (EVENTOS FLAMENCOS)",
+        dayName: "2. Representantes · Canal Profesional",
+        title: "CONTRATACIÓN CON ARTISTAS A TRAVÉS REPRESENTANTE (EVENTOS FLAMENCOS)",
         desc: "Promoción y contratación de eventos a través del representante, que es nuestro único interlocutor cuando hay representación activa.",
         events: [
             {
@@ -87,6 +87,14 @@ const ITIN_DATA: TimelineDay[] = [
     },
     {
         id: 3,
+        date: "NUESTROS ARTISTAS de soniqueteflamenco.com",
+        dayName: "3. Nuestros Artistas · soniqueteflamenco.com",
+        title: "NUESTROS ARTISTAS DE SONIQUETEFLAMENCO.COM",
+        desc: "Conoce a los artistas flamencos de soniqueteflamenco.com: cante, baile, guitarra y percusión disponibles para eventos y festivales.",
+        events: [],
+    },
+    {
+        id: 4,
         date: "Consultar y Contratar Artistas y Eventos Flamencos",
         dayName: "4. Artistas del Mes · Eventos Flamencos",
         title: "ARTISTAS DEL MES",
@@ -116,7 +124,7 @@ const ITIN_DATA: TimelineDay[] = [
         ],
     },
     {
-        id: 4,
+        id: 5,
         date: "Conciertos en el Ateneo y Grandes Salas",
         dayName: "5. Grandes Aforos · Ateneo de Madrid",
         title: "CONCIERTOS FLAMENCOS EN EL ATENEO DE MADRID Y OTROS AFOROS GRANDES",
@@ -146,7 +154,7 @@ const ITIN_DATA: TimelineDay[] = [
         ],
     },
     {
-        id: 5,
+        id: 6,
         date: "Trabajamos con todos (salas y tipos de organizaciones)",
         dayName: "6. Intermediación · Salas y Espacios",
         title: "CANAL DE INTERMEDIACIÓN CON SALAS Y ESPACIOS",
@@ -169,7 +177,7 @@ const ITIN_DATA: TimelineDay[] = [
         ],
     },
     {
-        id: 6,
+        id: 7,
         date: "Propuestas de Giras Latinoamérica",
         dayName: "7. Latinoamérica · Giras Internacionales",
         title: "GIRAS POR PAÍSES DE LATINOAMÉRICA",
@@ -199,7 +207,7 @@ const ITIN_DATA: TimelineDay[] = [
         ],
     },
     {
-        id: 7,
+        id: 8,
         date: "INICIATIVAS ESPECIALES",
         dayName: "8. Iniciativas Especiales · Proyectos Únicos",
         title: "CANAL DE INICIATIVAS ESPECIALES DE FLAMENCO",
@@ -229,42 +237,12 @@ const ITIN_DATA: TimelineDay[] = [
         ],
     },
     {
-        id: 8,
-        date: "Ayuno",
-        dayName: "Ayuno Terapéutico y Retiros",
-        title: "Procesos de Depuración Orgánica, Desintoxicación y Meditación en la Naturaleza",
-        desc: "",
-        events: [
-            {
-                time: "Retiros",
-                title: "Fin de Semana Consciente",
-                description: "Encuentros residenciales en plena naturaleza dedicados a la sanación, el ayuno, el yoga y la introspección guiada.",
-                type: "visit",
-                venue: "Hospedería del Retiro",
-            },
-            {
-                time: "Limpieza",
-                title: "Nutrición Celular y Caldos",
-                description: "Acompañamiento integrativo con caldos depurativos ecológicos, zumos verdes de temporada e infusiones de hierbas orgánicas.",
-                type: "meal",
-            },
-        ],
-    },
-    {
         id: 9,
-        date: "Act. Especiales",
-        dayName: "Bienestar Experience",
-        title: "Bienestar Experience · Salud, Consciencia y Bienestar Integral",
-        desc: "Bienestar Experience es un espacio de encuentro dedicado al bienestar integral, el autoconocimiento y el cuidado de cuerpo y mente. A través de diferentes encuentros reunimos profesionales, propuestas y experiencias que nos ayudan a mirar la salud desde una perspectiva más amplia, humana y consciente. Cada edición de Bienestar Experience aborda una temática diferente combinando conocimiento, reflexión y experiencias prácticas.",
-        events: [
-            {
-                time: "Bienestar",
-                title: "Espacio de Encuentro y Salud Integral",
-                description: "Bienestar Experience es un espacio de encuentro dedicado al bienestar integral, el autoconocimiento y el cuidado de cuerpo y mente. A través de diferentes encuentros reunimos profesionales, propuestas y experiencias que nos ayudan a mirar la salud desde una perspectiva más amplia, humana y consciente. Cada edición de Bienestar Experience aborda una temática diferente combinando conocimiento, reflexión y experiencias prácticas.",
-                type: "visit",
-                venue: "Impact Hub Gobernador · Madrid",
-            },
-        ],
+        date: "",
+        dayName: "",
+        title: "",
+        desc: "",
+        events: [],
     },
 ];
 
@@ -286,96 +264,86 @@ interface ItineraryTimelineProps {
 const DAY_THUMBNAILS: { [key: number]: { src: string; caption: string } } = {
     1: {
         src: "/flyers/contratacion-directa-artistas.jpg",
-        caption: "Contratación directa con artistas flamencos"
+        caption: "Contratación directa con artistas (eventos flamencos)"
     },
     2: {
         src: "/flyers/contratacion-representantes.jpg",
-        caption: "Canal del representante de artistas flamencos"
+        caption: "Contratación con artistas a través representante (eventos flamencos)"
     },
     3: {
         src: "/flyers/artistas-del-mes.jpg",
-        caption: "Artistas del mes de soniqueteflamenco.com"
+        caption: "Nuestros Artistas de soniqueteflamenco.com"
     },
     4: {
+        src: "/flyers/artistas-del-mes.jpg",
+        caption: "Artistas del mes de soniqueteflamenco.com"
+    },
+    5: {
         src: "/flyers/ateneo-grandes-aforos.jpg",
         caption: "Conciertos flamencos en el Ateneo de Madrid"
     },
-    5: {
+    6: {
         src: "/flyers/salas-y-espacios.jpg",
         caption: "Canal de intermediación con salas de flamenco"
     },
-    6: {
+    7: {
         src: "/flyers/giras-latinoamerica.jpg",
         caption: "Giras de flamenco por Latinoamérica"
     },
-    7: {
+    8: {
         src: "/flyers/iniciativas-especiales.jpg",
         caption: "Iniciativas especiales de flamenco"
-    },
-    8: {
-        src: "/imagenes/ayuno_terapeutico/ayunos_arreglados/201_ayuno_bienvenida_y_colores_1920x1080.jpg",
-        caption: "Retiros de Ayuno Terapéutico"
-    },
-    9: {
-        src: "/imagenes/centro/401_interior_centro_yoga_1920x1080.jpg",
-        caption: "Nuestros Colaboradores y Centro"
     }
 };
 
 const DAY_OVERLAY_DETAILS: { [key: number]: { title: string; category: string; description: string; date: string } } = {
     1: {
-        title: "Contratación directa con artistas",
-        category: "2. ARTISTAS · SIN INTERMEDIARIOS",
+        title: "Contratación directa con artistas (eventos flamencos)",
+        category: "1. ARTISTAS · SIN INTERMEDIARIOS",
         description: "Promoción y contratación de eventos directa con el artista, a través de un canal ágil y sin intermediarios",
         date: "Canal directo"
     },
     2: {
-        title: "Contratación a través representante",
-        category: "3. REPRESENTANTES · DIÁLOGO EXCLUSIVO",
+        title: "Contratación con artistas a través representante (eventos flamencos)",
+        category: "2. REPRESENTANTES · DIÁLOGO EXCLUSIVO",
         description: "Promoción y contratación de eventos a través del representante, que es nuestro único interlocutor cuando hay representación activa",
         date: "Canal B2B"
     },
     3: {
+        title: "Nuestros Artistas de soniqueteflamenco.com",
+        category: "3. NUESTROS ARTISTAS",
+        description: "Elenco de artistas flamencos de soniqueteflamenco.com",
+        date: "Nuestros Artistas"
+    },
+    4: {
         title: "Consultar y Contratar Artistas y Eventos Flamencos",
         category: "4. ARTISTAS DEL MES",
         description: "Cada mes destacamos a uno o a varios artistas flamencos con acciones de difusión y promoción exclusivas",
         date: "Artistas del Mes"
     },
-    4: {
+    5: {
         title: "Conciertos en el Ateneo y Grandes Salas",
         category: "5. GRANDES AFOROS",
         description: "Llevamos el flamenco a grandes escenarios de Madrid con festivales pensados para nuevos públicos",
         date: "Grandes Aforos"
     },
-    5: {
+    6: {
         title: "Trabajamos con todos (salas y tipos de organizaciones)",
         category: "6. INTERMEDIACIÓN",
         description: "Una red de espacios vigentes que reciben propuestas de artistas adaptadas a su aforo y a sus necesidades",
         date: "Red de Salas"
     },
-    6: {
+    7: {
         title: "Propuestas de Giras Latinoamérica",
         category: "7. LATINOAMÉRICA",
         description: "Exploramos la posibilidad de llevar a nuestros artistas al otro lado del Atlántico, siempre que el proyecto sea viable y justo",
         date: "Giras Internacionales"
     },
-    7: {
+    8: {
         title: "INICIATIVAS ESPECIALES",
         category: "8. INICIATIVAS ESPECIALES",
         description: "Creamos y coordinamos proyectos únicos que amplían la oferta flamenca",
         date: "Proyectos Únicos"
-    },
-    8: {
-        title: "Ayuno Terapéutico",
-        category: "RETIROS EN LA NATURALEZA",
-        description: "Limpieza orgánica, senderismo consciente y descanso integral",
-        date: "Retiros Anuales"
-    },
-    9: {
-        title: "Bienestar Experience",
-        category: "SALUD, CONSCIENCIA Y BIENESTAR INTEGRAL",
-        description: "Espacio de encuentro dedicado al bienestar integral, el autoconocimiento y el cuidado de cuerpo y mente",
-        date: "Viernes 13 Nov 2026"
     }
 };
 
@@ -386,27 +354,23 @@ const ITINERARY_VIDEOS: { [key: number]: { title: string; filePath: string; yout
     2: [
         { title: "Vídeo: el canal del representante", filePath: "/videos/itinerario-2.mp4" }
     ],
-    3: [
+    3: [],
+    4: [
         { title: "Vídeo: artistas del mes", filePath: "/videos/itinerario-3.mp4" }
     ],
-    4: [
+    5: [
         { title: "Vídeo: el flamenco en grandes aforos", filePath: "/videos/itinerario-4.mp4" }
     ],
-    5: [
+    6: [
         { title: "Vídeo: canal de intermediación con salas", filePath: "/videos/itinerario-5.mp4" }
     ],
-    6: [
+    7: [
         { title: "Vídeo: giras por Latinoamérica", filePath: "/videos/itinerario-6.mp4" }
     ],
-    7: [
+    8: [
         { title: "Vídeo: iniciativas especiales", filePath: "/videos/itinerario-7.mp4" }
     ],
-    8: [
-        { title: "Vídeo Ayuno", filePath: "/videos/itinerario-8.mp4" }
-    ],
-    9: [
-        { title: "Vídeo Centro", filePath: "/videos/itinerario-9.mp4" }
-    ]
+    9: []
 };
 
 interface ActivityFlyer {
@@ -421,76 +385,65 @@ const ACTIVITY_FLYERS: { [key: number]: ActivityFlyer[] } = {
     2: [
         { title: "Flyer Contratación a través representante", imagePath: "/flyers/contratacion-representantes.jpg" }
     ],
-    3: [
+    3: [],
+    4: [
         { title: "Flyer Artistas del mes", imagePath: "/flyers/artistas-del-mes.jpg" }
     ],
-    4: [
+    5: [
         { title: "Flyer Conciertos en el Ateneo y Grandes Salas", imagePath: "/flyers/ateneo-grandes-aforos.jpg" }
     ],
-    5: [
+    6: [
         { title: "Flyer Salas y espacios", imagePath: "/flyers/salas-y-espacios.jpg" }
     ],
-    6: [
+    7: [
         { title: "Flyer Giras Latinoamérica", imagePath: "/flyers/giras-latinoamerica.jpg" }
     ],
-    7: [
+    8: [
         { title: "Flyer Iniciativas especiales", imagePath: "/flyers/iniciativas-especiales.jpg" }
     ],
-    8: [
-        { title: "Flyer Ayuno Terapéutico", imagePath: "/flyers/ayuno.jpeg" }
-    ],
-    9: [
-        { title: "Flyer General", imagePath: "/flyers/bienestar.png" },
-        { title: "Flyer Particular", imagePath: "/flyers/flyer13nov2026vivemasparticular.jpeg" },
-        { title: "Actividades Especiales", imagePath: "/flyers/flyer_actividades_especiales.jpg" }
-    ]
+    9: []
 };
 
 const ACTIVITY_BOOKING_MESSAGES: { [key: number]: { title: string; subtitle: string; queryMessage: string } } = {
     1: {
-        title: "Contratación directa con artistas flamencos",
+        title: "Contratación directa con artistas (eventos flamencos)",
         subtitle: "Promoción y contratación de eventos directa con el artista, a través de un canal ágil y sin intermediarios.",
         queryMessage: "Hola, soy artista o representante y me gustaría información sobre la contratación directa con artistas en soniqueteflamenco.com."
     },
     2: {
-        title: "El canal del representante de artistas flamencos",
+        title: "Contratación con artistas a través representante (eventos flamencos)",
         subtitle: "Promoción y contratación de eventos a través del representante, único interlocutor cuando hay representación activa.",
         queryMessage: "Hola, soy representante de artistas y me gustaría información sobre el canal de representantes en soniqueteflamenco.com."
     },
     3: {
+        title: "Nuestros Artistas de soniqueteflamenco.com",
+        subtitle: "Consulta nuestro catálogo de artistas flamencos disponibles en soniqueteflamenco.com.",
+        queryMessage: "Hola, me gustaría conocer más sobre los artistas de soniqueteflamenco.com."
+    },
+    4: {
         title: "Consultar y Contratar Artistas y Eventos Flamencos",
         subtitle: "Artistas del mes, entrevistas exclusivas, difusión en redes y contratación de eventos flamencos.",
         queryMessage: "Hola, me gustaría consultar o contratar artistas y eventos flamencos en soniqueteflamenco.com."
     },
-    4: {
+    5: {
         title: "Conciertos en el Ateneo y Grandes Salas",
         subtitle: "Festivales flamencos en el Ateneo de Madrid y auditorios de mayor aforo con reparto justo y difusión digital.",
         queryMessage: "Hola, me gustaría información sobre los conciertos flamencos en el Ateneo y grandes salas de soniqueteflamenco.com."
     },
-    5: {
+    6: {
         title: "Canal de intermediación con salas y espacios",
         subtitle: "Propuestas de artistas adaptadas al aforo y necesidades de cada sala, teatro, peña o institución.",
         queryMessage: "Hola, represento a una sala o entidad y me gustaría información sobre el canal de intermediación de soniqueteflamenco.com."
     },
-    6: {
+    7: {
         title: "Propuestas de Giras Latinoamérica",
         subtitle: "Giras por varias ciudades, subvenciones o mecenas y acuerdos justos con mínimo garantizado para los artistas.",
         queryMessage: "Hola, me gustaría información o proponer una gira de flamenco en Latinoamérica con soniqueteflamenco.com."
     },
-    7: {
+    8: {
         title: "Canal de iniciativas especiales de flamenco",
         subtitle: "Viajes, entrevistas, conferencias, homenajes, encuentros, obituarios y promoción de entradas en canales digitales.",
         queryMessage: "Hola, me gustaría información o proponer una iniciativa especial de flamenco en soniqueteflamenco.com."
-    },
-    8: {
-        title: "Retiros de Ayuno Terapéutico",
-        subtitle: "Encuentros de desintoxicación, nutrición celular consciente y senderismo pacífico.",
-        queryMessage: "Hola, me gustaría consultar disponibilidad y reservar plaza para el Retiro de Ayuno Terapéutico."
-    },
-    9: {
-        title: "Bienestar Experience 2026 · Más allá del tumor",
-        subtitle: "Una mirada integrativa sobre el cáncer. 13 de noviembre de 2026, Impact Hub Gobernador, Madrid.",
-        queryMessage: "Hola, me gustaría consultar y reservar plaza para Bienestar Experience 2026 · Más allá del tumor."
     }
 };
 
@@ -523,19 +476,18 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
             case 2:
                 return crmServices.find(s => s.name.toLowerCase().includes("representante"));
             case 3:
-                return crmServices.find(s => s.name.toLowerCase().includes("artista del mes") || s.name.toLowerCase().includes("artistas del mes") || s.name.toLowerCase().includes("eventos flamencos"));
+                return crmServices.find(s => s.name.toLowerCase().includes("nuestros artistas"));
             case 4:
-                return crmServices.find(s => s.name.toLowerCase().includes("ateneo") || s.name.toLowerCase().includes("grandes salas") || s.name.toLowerCase().includes("grandes aforos"));
+                return crmServices.find(s => s.name.toLowerCase().includes("artista del mes") || s.name.toLowerCase().includes("artistas del mes") || s.name.toLowerCase().includes("eventos flamencos"));
             case 5:
-                return crmServices.find(s => s.name.toLowerCase().includes("intermediacion") || s.name.toLowerCase().includes("intermediación") || s.name.toLowerCase().includes("salas"));
+                return crmServices.find(s => s.name.toLowerCase().includes("ateneo") || s.name.toLowerCase().includes("grandes salas") || s.name.toLowerCase().includes("grandes aforos"));
             case 6:
-                return crmServices.find(s => s.name.toLowerCase().includes("latinoamerica") || s.name.toLowerCase().includes("latinoamérica") || s.name.toLowerCase().includes("gira"));
+                return crmServices.find(s => s.name.toLowerCase().includes("intermediacion") || s.name.toLowerCase().includes("intermediación") || s.name.toLowerCase().includes("salas"));
             case 7:
-                return crmServices.find(s => s.name.toLowerCase().includes("iniciativas") || s.name.toLowerCase().includes("especiales"));
+                return crmServices.find(s => s.name.toLowerCase().includes("latinoamerica") || s.name.toLowerCase().includes("latinoamérica") || s.name.toLowerCase().includes("gira"));
             case 8:
-                return crmServices.find(s => s.name.toLowerCase().includes("ayuno"));
+                return crmServices.find(s => s.name.toLowerCase().includes("iniciativas") || s.name.toLowerCase().includes("especiales"));
             case 9:
-                return crmServices.find(s => s.name.toLowerCase().includes("bienestar") || s.name.toLowerCase().includes("longevidad"));
             default:
                 return undefined;
         }
@@ -592,12 +544,20 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
         setMode(dayId, "booking");
     };
 
-    const getVideoKey = (dayId: number): keyof ItineraryTimelineProps["videosExist"] => {
-        return `itinerario-${dayId}` as any;
+    const getMediaSlot = (dayId: number): number | null => {
+        if (dayId === 1 || dayId === 2) return dayId;
+        if (dayId >= 4 && dayId <= 8) return dayId - 1;
+        return null;
     };
 
-    const getVideoPath = (dayId: number): string => {
-        return `/videos/itinerario-${dayId}.mp4`;
+    const getVideoKey = (dayId: number): keyof ItineraryTimelineProps["videosExist"] | null => {
+        const slot = getMediaSlot(dayId);
+        return slot ? (`itinerario-${slot}` as keyof ItineraryTimelineProps["videosExist"]) : null;
+    };
+
+    const getVideoPath = (dayId: number): string | null => {
+        const slot = getMediaSlot(dayId);
+        return slot ? `/videos/itinerario-${slot}.mp4` : null;
     };
 
     return (
@@ -615,7 +575,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             : "bg-white text-[#1C1C1C]/75 border-stone-200"
                             }`}
                     >
-                        {day.id} ({day.date})
+                        {day.date ? `${day.id} (${day.date})` : `${day.id}`}
                     </button>
                 ))}
             </div>
@@ -643,8 +603,14 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
             {ITIN_DATA.map((day) => {
                 if (day.id !== activeDay) return null;
 
+                if (day.id === 9) {
+                    return (
+                        <div key={day.id} className="animate-fadeIn min-h-[240px] px-4 sm:px-0" />
+                    );
+                }
+
                 const videoKey = getVideoKey(day.id);
-                const hasVideo = videosExist?.[videoKey];
+                const hasVideo = videoKey ? videosExist?.[videoKey] : false;
                 const thumb = DAY_THUMBNAILS[day.id];
                 const matchingService = getMatchingService(day.id);
 
@@ -692,10 +658,10 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
                                     <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
                                         <Music className="w-3.5 h-3.5 text-[#D4AF37]" />
-                                        <span>2. Artistas · soniqueteflamenco.com</span>
+                                        <span>1. Artistas · soniqueteflamenco.com</span>
                                     </div>
                                     <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
-                                        Contratación directa con artistas flamencos
+                                        Contratación directa con artistas (eventos flamencos)
                                     </h3>
                                     <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
                                         «Promoción y contratación de eventos directa con el artista, a través de un canal ágil y sin intermediarios.»
@@ -753,10 +719,10 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
                                     <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
                                         <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
-                                        <span>3. Representantes · soniqueteflamenco.com</span>
+                                        <span>2. Representantes · soniqueteflamenco.com</span>
                                     </div>
                                     <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
-                                        El canal del representante de artistas flamencos
+                                        Contratación con artistas a través representante (eventos flamencos)
                                     </h3>
                                     <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
                                         «Promoción y contratación de eventos a través del representante, que es nuestro único interlocutor cuando hay representación activa.»
@@ -803,6 +769,40 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                         )}
 
                         {day.id === 3 && (
+                            <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
+                                <img
+                                    src="/flyers/artistas-del-mes.jpg"
+                                    alt="Nuestros Artistas de soniqueteflamenco.com"
+                                    className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.65] contrast-[1.05]"
+                                    loading="eager"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#120709]/95 via-[#120709]/65 to-[#120709]/45 pointer-events-none" />
+                                <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
+                                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
+                                        <Star className="w-3.5 h-3.5 text-[#D4AF37]" />
+                                        <span>3. Nuestros Artistas · soniqueteflamenco.com</span>
+                                    </div>
+                                    <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
+                                        Nuestros Artistas de soniqueteflamenco.com
+                                    </h3>
+                                    <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
+                                        «Conoce al elenco de artistas flamencos de soniqueteflamenco.com disponibles para eventos, tablaos y festivales.»
+                                    </p>
+                                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleBookingTabClick(day.id)}
+                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-[#C5A059] via-[#D4AF37] to-[#B38D45] hover:from-[#D4AF37] hover:to-[#C5A059] text-[#1A0B0D] font-black text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-xl hover:scale-[1.02] transition cursor-pointer"
+                                        >
+                                            <Sparkles className="w-4 h-4 fill-current" />
+                                            <span>Contactar ahora</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {day.id === 4 && (
                             <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
                                 <img
                                     src="/flyers/artistas-del-mes.jpg"
@@ -863,7 +863,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             </div>
                         )}
 
-                        {day.id === 4 && (
+                        {day.id === 5 && (
                             <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
                                 <img
                                     src="/flyers/ateneo-grandes-aforos.jpg"
@@ -924,7 +924,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             </div>
                         )}
 
-                        {day.id === 5 && (
+                        {day.id === 6 && (
                             <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
                                 <img
                                     src="/flyers/salas-y-espacios.jpg"
@@ -985,7 +985,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             </div>
                         )}
 
-                        {day.id === 6 && (
+                        {day.id === 7 && (
                             <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
                                 <img
                                     src="/flyers/giras-latinoamerica.jpg"
@@ -1046,7 +1046,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             </div>
                         )}
 
-                        {day.id === 7 && (
+                        {day.id === 8 && (
                             <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
                                 <img
                                     src="/flyers/iniciativas-especiales.jpg"
@@ -1243,6 +1243,19 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 <div className="space-y-6">
                                     <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
                                         <p>
+                                            <strong>Nuestros Artistas de soniqueteflamenco.com</strong> reúne a los cantaores, bailaores, guitarristas y percusionistas que forman parte de nuestra red artística.
+                                        </p>
+                                        <p>
+                                            Consulta con nosotros para conocer la disponibilidad, el repertorio y el formato ideal para tu sala, peña, teatro o evento flamenco.
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {day.id === 4 && (
+                                <div className="space-y-6">
+                                    <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
+                                        <p>
                                             <strong>Soniqueteflamenco</strong> crea contenido para la web: entrevistas, enlaces a YouTube de nuestros artistas y la agenda más completa de eventos flamencos en Madrid. Cada mes destacamos a varios artistas flamencos para dar a conocer su trayectoria y su arte.
                                         </p>
                                         <p>
@@ -1269,7 +1282,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 </div>
                             )}
 
-                            {day.id === 4 && (
+                            {day.id === 5 && (
                                 <div className="space-y-6">
                                     <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
                                         <p>
@@ -1299,7 +1312,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 </div>
                             )}
 
-                            {day.id === 5 && (
+                            {day.id === 6 && (
                                 <div className="space-y-6">
                                     <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
                                         <p>
@@ -1335,7 +1348,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 </div>
                             )}
 
-                            {day.id === 6 && (
+                            {day.id === 7 && (
                                 <div className="space-y-6">
                                     <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
                                         <p>
@@ -1365,7 +1378,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                 </div>
                             )}
 
-                            {day.id === 7 && (
+                            {day.id === 8 && (
                                 <div className="space-y-6">
                                     <div className="bg-white border border-[#eee3d2] rounded-2xl p-6 sm:p-8 shadow-sm text-sm sm:text-base text-[#2b2b2b] leading-relaxed space-y-4">
                                         <p>
@@ -1396,7 +1409,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                             )}
 
                             {/* Events Vertical Timeline */}
-                            <div className={day.id === 1 || day.id === 2 || day.id === 3 || day.id === 4 || day.id === 5 || day.id === 6 || day.id === 7 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
+                            <div className={day.id >= 1 && day.id <= 8 ? "hidden" : "relative border-l border-stone-200 ml-4 pl-6 sm:pl-8 py-3 space-y-6"}>
                                 {day.events.map((evt, index) => (
                                     <div key={index} className="relative">
                                         {/* Timeline Dot Indicator */}
@@ -1514,19 +1527,10 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                                 <video
                                                     key={effectiveVideoSrc}
                                                     src={effectiveVideoSrc}
-                                                    poster={
-                                                        currentVideoObj?.isParticular
-                                                            ? (day.id === 6 || (currentVideoObj.src && currentVideoObj.src.includes("constelaciones"))
-                                                                ? "/videos/poster_constelacionesparticular.jpg"
-                                                                : (day.id === 3 || (currentVideoObj.src && (currentVideoObj.src.includes("Bano-de-Gong") || currentVideoObj.src.includes("banogong"))))
-                                                                ? "/videos/Bano-de-Gong_particular-poster.jpg"
-                                                                : (day.id === 8 || (currentVideoObj.src && currentVideoObj.src.includes("ayuno")))
-                                                                ? "/videos/ayunoterapeuticoparticular-poster.jpg"
-                                                                : (day.id === 9 || (currentVideoObj.src && currentVideoObj.src.includes("Bienestar")))
-                                                                ? "/videos/Promo_Bienestar-Experience-2026_1920x1080-poster.jpg"
-                                                                : `/videos/itinerario-${day.id}-poster.jpg`)
-                                                            : `/videos/itinerario-${day.id}-poster.jpg`
-                                                    }
+                                                    poster={(() => {
+                                                        const slot = getMediaSlot(day.id);
+                                                        return slot ? `/videos/itinerario-${slot}-poster.jpg` : undefined;
+                                                    })()}
                                                     controls
                                                     playsInline
                                                     preload="metadata"
@@ -1534,8 +1538,8 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                                     className="w-full h-full object-cover"
                                                     onError={(e) => {
                                                         const target = e.currentTarget;
-                                                        const fallback = `/videos/itinerario-${day.id}.mp4`;
-                                                        if (target.src && !target.src.endsWith(fallback)) {
+                                                        const fallback = getVideoPath(day.id);
+                                                        if (fallback && target.src && !target.src.endsWith(fallback)) {
                                                             target.src = fallback;
                                                             target.load();
                                                         }
