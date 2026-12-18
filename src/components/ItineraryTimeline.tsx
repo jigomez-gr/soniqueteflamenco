@@ -533,6 +533,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
     });
 
     const [modalFlyer, setModalFlyer] = useState<{ src: string; title: string } | null>(null);
+    const [modalVideo, setModalVideo] = useState<{ src: string; poster?: string; title: string } | null>(null);
 
     const currentMode = selectedModes[activeDay] || "summary";
 
@@ -542,6 +543,23 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
 
     const handleBookingTabClick = (dayId: number) => {
         setMode(dayId, "booking");
+    };
+
+    const handleVideoButtonClick = (dayId: number, videoSrc: string | null, title: string) => {
+        setMode(dayId, "summary");
+        if (videoSrc) {
+            const slot = getMediaSlot(dayId);
+            setModalVideo({
+                src: videoSrc,
+                poster: slot ? `/videos/itinerario-${slot}-poster.jpg` : undefined,
+                title,
+            });
+            return;
+        }
+        const mediaEl = document.getElementById(`actividad-media-${dayId}`);
+        if (mediaEl) {
+            mediaEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
     };
 
     const getMediaSlot = (dayId: number): number | null => {
@@ -688,7 +706,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => setMode(day.id, "summary")}
+                                            onClick={() => handleVideoButtonClick(day.id, effectiveVideoSrc, day.title || day.date)}
                                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
                                         >
                                             <Play className="w-4 h-4 text-[#E5C378] fill-current" />
@@ -749,7 +767,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => setMode(day.id, "summary")}
+                                            onClick={() => handleVideoButtonClick(day.id, effectiveVideoSrc, day.title || day.date)}
                                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
                                         >
                                             <Play className="w-4 h-4 text-[#E5C378] fill-current" />
@@ -844,7 +862,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => setMode(day.id, "summary")}
+                                            onClick={() => handleVideoButtonClick(day.id, effectiveVideoSrc, day.title || day.date)}
                                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
                                         >
                                             <Play className="w-4 h-4 text-[#E5C378] fill-current" />
@@ -905,7 +923,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => setMode(day.id, "summary")}
+                                            onClick={() => handleVideoButtonClick(day.id, effectiveVideoSrc, day.title || day.date)}
                                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
                                         >
                                             <Play className="w-4 h-4 text-[#E5C378] fill-current" />
@@ -966,7 +984,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => setMode(day.id, "summary")}
+                                            onClick={() => handleVideoButtonClick(day.id, effectiveVideoSrc, day.title || day.date)}
                                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
                                         >
                                             <Play className="w-4 h-4 text-[#E5C378] fill-current" />
@@ -1027,7 +1045,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => setMode(day.id, "summary")}
+                                            onClick={() => handleVideoButtonClick(day.id, effectiveVideoSrc, day.title || day.date)}
                                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
                                         >
                                             <Play className="w-4 h-4 text-[#E5C378] fill-current" />
@@ -1088,7 +1106,7 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => setMode(day.id, "summary")}
+                                            onClick={() => handleVideoButtonClick(day.id, effectiveVideoSrc, day.title || day.date)}
                                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#800020]/90 hover:bg-[#800020] text-white border border-[#C5A059]/60 font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-lg transition cursor-pointer"
                                         >
                                             <Play className="w-4 h-4 text-[#E5C378] fill-current" />
@@ -2007,6 +2025,42 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                     </div>
                 );
             })}
+
+            {/* Modal Lightbox for Video Viewing */}
+            {modalVideo && (
+                <div
+                    className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center p-3 sm:p-6 animate-in fade-in"
+                    onClick={() => setModalVideo(null)}
+                >
+                    <div
+                        className="relative max-w-4xl w-full max-h-[92vh] bg-stone-900 rounded-2xl overflow-hidden shadow-2xl flex flex-col border border-white/20"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-center justify-between px-4 py-3 bg-[#800020] text-white">
+                            <span className="text-xs sm:text-sm font-bold uppercase tracking-wider truncate pr-3">{modalVideo.title}</span>
+                            <button
+                                type="button"
+                                onClick={() => setModalVideo(null)}
+                                aria-label="Cerrar vídeo"
+                                className="p-1 rounded-lg hover:bg-white/20 text-white cursor-pointer transition shrink-0"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="p-2 sm:p-4 bg-stone-950 flex items-center justify-center">
+                            <video
+                                key={modalVideo.src}
+                                src={modalVideo.src}
+                                poster={modalVideo.poster}
+                                controls
+                                autoPlay
+                                playsInline
+                                className="w-full max-h-[80vh] rounded-lg bg-black shadow-md"
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Modal Lightbox for Flyer High-Resolution Viewing */}
             {modalFlyer && (
