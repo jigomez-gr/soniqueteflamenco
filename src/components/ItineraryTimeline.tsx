@@ -8,6 +8,7 @@ import { triggerVapiCall } from "@/components/VapiCallModal";
 import { isPorWassapEnabled, isPorVapiEnabled } from "@/lib/featureFlags";
 import { fetchCrmServices, CrmService, CRM_API_BASE_URL } from "@/lib/crmServices";
 import { FormattedTextWithLinks } from "@/components/FormattedTextWithLinks";
+import ArtistasCatalogo from "@/components/ArtistasCatalogo";
 
 interface TimelineDay {
     id: number;
@@ -787,36 +788,40 @@ export default function ItineraryTimeline({ videosExist }: ItineraryTimelineProp
                         )}
 
                         {day.id === 3 && (
-                            <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[420px] sm:min-h-[460px] flex items-center justify-center bg-[#120709]">
-                                <img
-                                    src="/flyers/artistas-del-mes.jpg"
-                                    alt="Nuestros Artistas de soniqueteflamenco.com"
-                                    className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.65] contrast-[1.05]"
-                                    loading="eager"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-[#120709]/95 via-[#120709]/65 to-[#120709]/45 pointer-events-none" />
-                                <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
-                                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
-                                        <Star className="w-3.5 h-3.5 text-[#D4AF37]" />
-                                        <span>3. Estos son nuestros artistas · soniqueteflamenco.com</span>
-                                    </div>
-                                    <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
-                                        Estos son nuestros artistas
-                                    </h3>
-                                    <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
-                                        «Conoce al elenco de artistas flamencos de soniqueteflamenco.com disponibles para eventos, tablaos y festivales.»
-                                    </p>
-                                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
-                                        <button
-                                            type="button"
-                                            onClick={() => handleBookingTabClick(day.id)}
-                                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-[#C5A059] via-[#D4AF37] to-[#B38D45] hover:from-[#D4AF37] hover:to-[#C5A059] text-[#1A0B0D] font-black text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-xl hover:scale-[1.02] transition cursor-pointer"
-                                        >
-                                            <Sparkles className="w-4 h-4 fill-current" />
-                                            <span>Contactar ahora</span>
-                                        </button>
+                            <div className="space-y-8">
+                                <div className="relative w-full overflow-hidden rounded-2xl border border-[#C5A059]/35 shadow-2xl min-h-[340px] sm:min-h-[380px] flex items-center justify-center bg-[#120709]">
+                                    <img
+                                        src="/flyers/artistas-del-mes.jpg"
+                                        alt="Nuestros Artistas de soniqueteflamenco.com"
+                                        className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.65] contrast-[1.05]"
+                                        loading="eager"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#120709]/95 via-[#120709]/65 to-[#120709]/45 pointer-events-none" />
+                                    <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-10 py-10 sm:py-12 flex flex-col items-center text-center">
+                                        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F0B0E]/85 backdrop-blur-md border border-[#C5A059]/50 text-[#E5C378] text-[11px] sm:text-xs font-bold uppercase tracking-widest mb-4 shadow-lg">
+                                            <Star className="w-3.5 h-3.5 text-[#D4AF37]" />
+                                            <span>3. Estos son nuestros artistas · soniqueteflamenco.com</span>
+                                        </div>
+                                        <h3 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md leading-tight">
+                                            Estos son nuestros artistas
+                                        </h3>
+                                        <p className="font-serif italic text-base sm:text-2xl text-[#E5C378] mt-3 max-w-3xl font-light">
+                                            «Conoce al elenco de artistas flamencos de soniqueteflamenco.com disponibles para eventos, tablaos y festivales.»
+                                        </p>
+                                        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleBookingTabClick(day.id)}
+                                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-[#C5A059] via-[#D4AF37] to-[#B38D45] hover:from-[#D4AF37] hover:to-[#C5A059] text-[#1A0B0D] font-black text-xs sm:text-sm uppercase tracking-wider rounded-xl shadow-xl hover:scale-[1.02] transition cursor-pointer"
+                                            >
+                                                <Sparkles className="w-4 h-4 fill-current" />
+                                                <span>Contactar ahora</span>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
+
+                                <ArtistasCatalogo />
                             </div>
                         )}
 

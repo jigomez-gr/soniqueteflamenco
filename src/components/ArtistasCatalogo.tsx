@@ -1,0 +1,969 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import {
+  ShoppingBag,
+  Eye,
+  CheckCircle2,
+  ArrowLeft,
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  Music2,
+  MapPin,
+  Filter,
+  Sparkles,
+  Play,
+  Send,
+  X,
+  Search,
+  Loader2,
+} from "lucide-react";
+
+export interface CategoriaCacheItem {
+  id: string;
+  code: string;
+  name: string;
+  description?: string;
+  minEur?: number;
+  maxEur?: number | null;
+}
+
+export interface PaloFlamencoItem {
+  id: string;
+  code: string;
+  name: string;
+  family?: string;
+}
+
+export interface ArtistaVideoItem {
+  title: string;
+  src: string;
+  poster?: string;
+  youtubeId?: string | null;
+}
+
+export interface ArtistaCatalogoItem {
+  id: string;
+  artisticName: string;
+  discipline: string;
+  biography: string;
+  city: string;
+  countryName?: string;
+  groupFormation?: string;
+  bringsGroup?: boolean;
+  admitegiraslatinoamerica?: boolean;
+  cacheCategoryId: string | null;
+  cacheCategoryName: string;
+  palos: Array<{ id: string; code: string; name: string }>;
+  styles?: string[];
+  websiteUrl?: string | null;
+  landingsoniquetecom?: string | null;
+  instagramUrl?: string | null;
+  youtubeChannelUrl?: string | null;
+  images: string[];
+  videos: ArtistaVideoItem[];
+}
+
+const FALLBACK_IMAGE = "/flyers/artistas-del-mes.jpg";
+const ITEMS_POR_PAGINA = 8;
+
+const DISCIPLINE_LABELS: Record<string, string> = {
+  cante: "Cante Flamenco",
+  baile: "Baile Flamenco",
+  toque: "Guitarra Flamenca",
+  percusion: "Percusión Flamenca",
+  cuadro: "Cuadro / Compañía",
+  instrumentista: "Instrumentista",
+};
+
+type VistaActiva = "catalogo" | "detalle" | "carrito";
+
+export default function ArtistasCatalogo() {
+  const [vista, setVista] = useState<VistaActiva>("catalogo");
+  const [cacheCategories, setCacheCategories] = useState<CategoriaCacheItem[]>([]);
+  const [palos, setPalos] = useState<PaloFlamencoItem[]>([]);
+  const [items, setItems] = useState<ArtistaCatalogoItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string>("todos");
+  const [paloSeleccionado, setPaloSeleccionado] = useState<string>("todos");
+  const [busquedaInput, setBusquedaInput] = useState("");
+  const [busquedaAplicada, setBusquedaAplicada] = useState("");
+  const [paginaActual, setPaginaActual] = useState(1);
+
+  const [cargando, setCargando] = useState(true);
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
+
+  const [artistaDetalle, setArtistaDetalle] = useState<ArtistaCatalogoItem | null>(null);
+  const [imagenDetalleIdx, setImagenDetalleIdx] = useState(0);
+  const [carritoItems, setCarritoItems] = useState<ArtistaCatalogoItem[]>([]);
+  const [modalConfirmacion, setModalConfirmacion] = useState(false);
+  const [mostrarFiltrosMovil, setMostrarFiltrosMovil] = useState(false);
+
+  // Estado del formulario de solicitud en el carrito
+  const [nombreContacto, setNombreContacto] = useState("");
+  const [emailContacto, setEmailContacto] = useState("");
+  const [telefonoContacto, setTelefonoContacto] = useState("");
+  const [ciudadEvento, setCiudadEvento] = useState("");
+  const [fechaEvento, setFechaEvento] = useState("");
+  const [comentarios, setComentarios] = useState("");
+  const [enviandoSolicitud, setEnviandoSolicitud] = useState(false);
+  const [errorSolicitud, setErrorSolicitud] = useState<string | null>(null);
+  const [mensajeConfirmacion, setMensajeConfirmacion] = useState<string | null>(null);
+  const [solicitudEnviada, setSolicitudEnviada] = useState(false);
+
+  const cargarCatalogo = useCallback(async () => {
+    setCargando(true);
+    setErrorCarga(null);
+    try {
+      const params = new URLSearchParams();
+      params.set("page", String(paginaActual));
+      params.set("pageSize", String(ITEMS_POR_PAGINA));
+      if (categoriaSeleccionada !== "todos") {
+        params.set("cacheCategoryId", categoriaSeleccionada);
+      }
+      if (paloSeleccionado !== "todos") {
+        params.set("paloId", paloSeleccionado);
+      }
+      if (busquedaAplicada.trim()) {
+        params.set("q", busquedaAplicada.trim());
+      }
+
+      const res = await fetch(`/api/crm/artists?${params.toString()}`, {
+        cache: "no-store",
+      });
+      if (!res.ok) throw new Error("No se pudo consultar el catálogo del CRM.");
+      const data = await res.json();
+      if (!data?.success) throw new Error("Respuesta no válida del catálogo.");
+
+      setCacheCategories(Array.isArray(data.cacheCategories) ? data.cacheCategories : []);
+      setPalos(Array.isArray(data.palos) ? data.palos : []);
+      setItems(Array.isArray(data.items) ? data.items : []);
+      setTotal(typeof data.total === "number" ? data.total : 0);
+      setTotalPages(typeof data.totalPages === "number" ? Math.max(1, data.totalPages) : 1);
+    } catch {
+      setErrorCarga(
+        "El catálogo en vivo del CRM aún no está disponible o está actualizándose. Inténtalo en unos momentos."
+      );
+      setItems([]);
+      setTotal(0);
+    } finally {
+      setCargando(false);
+    }
+  }, [paginaActual, categoriaSeleccionada, paloSeleccionado, busquedaAplicada]);
+
+  useEffect(() => {
+    cargarCatalogo();
+  }, [cargarCatalogo]);
+
+  const estaEnCarrito = (id: string) => carritoItems.some((a) => a.id === id);
+
+  const handleAgregarAlCarrito = (artista: ArtistaCatalogoItem) => {
+    setCarritoItems((prev) =>
+      prev.some((a) => a.id === artista.id) ? prev : [...prev, artista]
+    );
+    setModalConfirmacion(true);
+  };
+
+  const handleQuitarDelCarrito = (id: string) => {
+    setCarritoItems((prev) => prev.filter((a) => a.id !== id));
+  };
+
+  const handleVerDetalle = (artista: ArtistaCatalogoItem) => {
+    setArtistaDetalle(artista);
+    setImagenDetalleIdx(0);
+    setVista("detalle");
+  };
+
+  const handleBuscar = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPaginaActual(1);
+    setBusquedaAplicada(busquedaInput);
+  };
+
+  const handleEnviarSolicitud = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (carritoItems.length === 0 || enviandoSolicitud) return;
+    setEnviandoSolicitud(true);
+    setErrorSolicitud(null);
+    setMensajeConfirmacion(null);
+    try {
+      const res = await fetch("/api/crm/artists/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: nombreContacto,
+          email: emailContacto,
+          phone: telefonoContacto,
+          eventCity: ciudadEvento,
+          eventDate: fechaEvento,
+          notes: comentarios,
+          artistIds: carritoItems.map((a) => a.id),
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setErrorSolicitud(
+          data?.error || "No se pudo enviar la solicitud. Revisa los datos e inténtalo de nuevo."
+        );
+        return;
+      }
+      setMensajeConfirmacion(
+        data.message ||
+          "Solicitud recibida correctamente. Nuestro equipo se pondrá en contacto contigo."
+      );
+      setSolicitudEnviada(true);
+      setCarritoItems([]);
+      setNombreContacto("");
+      setEmailContacto("");
+      setTelefonoContacto("");
+      setCiudadEvento("");
+      setFechaEvento("");
+      setComentarios("");
+    } catch {
+      setErrorSolicitud("Error de conexión al enviar la solicitud. Inténtalo de nuevo.");
+    } finally {
+      setEnviandoSolicitud(false);
+    }
+  };
+
+  const getDisciplineLabel = (raw: string) =>
+    DISCIPLINE_LABELS[raw.toLowerCase()] || raw;
+
+  return (
+    <div className="w-full rounded-2xl border border-[#C5A059]/35 bg-[#FAF7F2] text-[#1C1214] shadow-2xl overflow-hidden">
+      {/* Cabecera estilo tienda integrada */}
+      <div className="bg-gradient-to-r from-[#1A090C] via-[#3A0C16] to-[#1A090C] px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#C5A059]/35">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C5A059]/20 border border-[#C5A059]/50 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#F0D79A]">
+            <Sparkles className="w-3.5 h-3.5" />
+            Elenco en directo
+          </span>
+          <h4 className="font-serif text-lg sm:text-xl font-bold text-white">
+            Catálogo de Artistas
+          </h4>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {vista !== "catalogo" && (
+            <button
+              type="button"
+              onClick={() => {
+                setVista("catalogo");
+                setSolicitudEnviada(false);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20 transition cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Catálogo
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setVista("carrito");
+              setSolicitudEnviada(false);
+            }}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#C5A059] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-[#1A090C] hover:bg-[#D4B36E] transition shadow-md cursor-pointer"
+          >
+            <ShoppingBag className="w-4 h-4" />
+            <span>Mi selección</span>
+            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#1A090C] text-[#F0D79A] text-xs font-black">
+              {carritoItems.length}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* ================================================================= */}
+      {/* VISTA 1: CATÁLOGO (Sidebar filtros + Rejilla paginada)            */}
+      {/* ================================================================= */}
+      {vista === "catalogo" && (
+        <div className="p-4 sm:p-6 lg:p-8">
+          {/* Botón mostrar filtros en móvil y tableta */}
+          <div className="lg:hidden mb-4">
+            <button
+              type="button"
+              onClick={() => setMostrarFiltrosMovil((v) => !v)}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#800020]/25 bg-white px-4 py-2.5 text-sm font-semibold text-[#5C0017] shadow-sm cursor-pointer"
+            >
+              <Filter className="w-4 h-4" />
+              {mostrarFiltrosMovil ? "Ocultar filtros" : "Filtrar por Caché y Palos"}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] xl:grid-cols-[240px_1fr] 2xl:grid-cols-[260px_1fr] gap-6 items-start">
+            {/* Menú lateral: Categorías de Caché y Palos */}
+            <aside
+              className={`${
+                mostrarFiltrosMovil ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "hidden"
+              } lg:block lg:space-y-5`}
+            >
+              {/* Bloque 1: Categorías de Caché */}
+              <div className="rounded-xl overflow-hidden border border-stone-200 bg-white shadow-sm">
+                <div className="bg-[#231014] px-4 py-2.5 text-sm font-bold text-[#F0D79A] tracking-wide">
+                  Categoría de Caché
+                </div>
+                <div className="p-3.5 space-y-2 text-sm">
+                  <label className="flex items-center gap-2.5 cursor-pointer hover:text-[#800020]">
+                    <input
+                      type="radio"
+                      name="filtro-cache"
+                      checked={categoriaSeleccionada === "todos"}
+                      onChange={() => {
+                        setCategoriaSeleccionada("todos");
+                        setPaginaActual(1);
+                      }}
+                      className="accent-[#800020]"
+                    />
+                    <span className={categoriaSeleccionada === "todos" ? "font-bold text-[#800020]" : ""}>
+                      Todos
+                    </span>
+                  </label>
+                  {cacheCategories.map((cat) => (
+                    <label
+                      key={cat.id}
+                      className="flex items-start gap-2.5 cursor-pointer hover:text-[#800020]"
+                    >
+                      <input
+                        type="radio"
+                        name="filtro-cache"
+                        checked={categoriaSeleccionada === cat.id}
+                        onChange={() => {
+                          setCategoriaSeleccionada(cat.id);
+                          setPaginaActual(1);
+                        }}
+                        className="mt-1 accent-[#800020]"
+                      />
+                      <span
+                        className={
+                          categoriaSeleccionada === cat.id
+                            ? "font-bold text-[#800020]"
+                            : "text-stone-700"
+                        }
+                      >
+                        {cat.name}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Bloque 2: Palos Flamencos */}
+              <div className="rounded-xl overflow-hidden border border-stone-200 bg-white shadow-sm">
+                <div className="bg-[#231014] px-4 py-2.5 text-sm font-bold text-[#F0D79A] tracking-wide">
+                  Palos Flamencos
+                </div>
+                <div className="p-3.5 space-y-2 text-sm max-h-80 overflow-y-auto">
+                  <label className="flex items-center gap-2.5 cursor-pointer hover:text-[#800020]">
+                    <input
+                      type="radio"
+                      name="filtro-palo"
+                      checked={paloSeleccionado === "todos"}
+                      onChange={() => {
+                        setPaloSeleccionado("todos");
+                        setPaginaActual(1);
+                      }}
+                      className="accent-[#800020]"
+                    />
+                    <span className={paloSeleccionado === "todos" ? "font-bold text-[#800020]" : ""}>
+                      Todos
+                    </span>
+                  </label>
+                  {palos.map((palo) => (
+                    <label
+                      key={palo.id}
+                      className="flex items-center gap-2.5 cursor-pointer hover:text-[#800020]"
+                    >
+                      <input
+                        type="radio"
+                        name="filtro-palo"
+                        checked={paloSeleccionado === palo.id}
+                        onChange={() => {
+                          setPaloSeleccionado(palo.id);
+                          setPaginaActual(1);
+                        }}
+                        className="accent-[#800020]"
+                      />
+                      <span
+                        className={
+                          paloSeleccionado === palo.id
+                            ? "font-bold text-[#800020]"
+                            : "text-stone-700"
+                        }
+                      >
+                        {palo.name}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </aside>
+
+            {/* Área principal: buscador, contador, paginación y tarjetas */}
+            <div className="space-y-5">
+              {/* Buscador rápido + paginación */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <form onSubmit={handleBuscar} className="flex items-center gap-2 w-full sm:max-w-sm">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={busquedaInput}
+                      onChange={(e) => setBusquedaInput(e.target.value)}
+                      placeholder="Buscar por nombre, ciudad o palo..."
+                      className="w-full rounded-lg border border-stone-300 bg-white pl-9 pr-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="rounded-lg bg-[#231014] hover:bg-[#3A0C16] px-3.5 py-2 text-xs font-bold text-white cursor-pointer"
+                  >
+                    Buscar
+                  </button>
+                </form>
+
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3">
+                  <p className="text-xs sm:text-sm text-stone-700 font-medium">
+                    Total encontrados: <strong className="text-[#800020]">{total}</strong>
+                  </p>
+
+                  {/* Paginación estilo tienda .NET */}
+                  <div className="inline-flex flex-wrap items-center overflow-hidden rounded-lg border border-stone-300 bg-white text-xs sm:text-sm max-w-full">
+                    <button
+                      type="button"
+                      disabled={paginaActual <= 1 || cargando}
+                      onClick={() => setPaginaActual((p) => Math.max(1, p - 1))}
+                      className="px-3 py-1.5 font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      Anterior
+                    </button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        disabled={cargando}
+                        onClick={() => setPaginaActual(num)}
+                        className={`px-3 py-1.5 font-bold border-l border-stone-300 cursor-pointer ${
+                          num === paginaActual
+                            ? "bg-[#800020] text-white"
+                            : "text-stone-700 hover:bg-stone-100"
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      disabled={paginaActual >= totalPages || cargando}
+                      onClick={() => setPaginaActual((p) => Math.min(totalPages, p + 1))}
+                      className="px-3 py-1.5 font-medium text-stone-700 border-l border-stone-300 hover:bg-stone-100 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      Siguiente
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {cargando ? (
+                <div className="rounded-xl border border-stone-200 bg-white p-12 text-center space-y-3">
+                  <Loader2 className="w-8 h-8 mx-auto animate-spin text-[#800020]" />
+                  <p className="text-sm text-stone-600">Cargando catálogo de artistas...</p>
+                </div>
+              ) : errorCarga ? (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-8 text-center space-y-3">
+                  <p className="text-sm text-amber-950 font-medium">{errorCarga}</p>
+                  <button
+                    type="button"
+                    onClick={cargarCatalogo}
+                    className="rounded-lg bg-[#800020] px-4 py-2 text-xs font-bold text-white hover:bg-[#5C0017] cursor-pointer"
+                  >
+                    Reintentar
+                  </button>
+                </div>
+              ) : items.length === 0 ? (
+                <div className="rounded-xl border border-stone-200 bg-white p-10 text-center space-y-3">
+                  <p className="text-stone-600 font-medium">
+                    No hay artistas que coincidan con los filtros seleccionados.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategoriaSeleccionada("todos");
+                      setPaloSeleccionado("todos");
+                      setBusquedaInput("");
+                      setBusquedaAplicada("");
+                      setPaginaActual(1);
+                    }}
+                    className="rounded-lg bg-[#800020] px-4 py-2 text-xs font-bold text-white hover:bg-[#5C0017] cursor-pointer"
+                  >
+                    Ver todos los artistas
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
+                  {items.map((artista) => {
+                    const enCarrito = estaEnCarrito(artista.id);
+                    const portada = artista.images[0] || FALLBACK_IMAGE;
+                    return (
+                      <article
+                        key={artista.id}
+                        className="rounded-xl border border-stone-200 bg-white overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col"
+                      >
+                        <div className="relative aspect-[4/3] bg-stone-900 overflow-hidden">
+                          <img
+                            src={portada}
+                            alt={artista.artisticName}
+                            loading="lazy"
+                            className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105"
+                          />
+                          <span className="absolute top-2 left-2 rounded-full bg-[#1A090C]/85 border border-[#C5A059]/60 px-2.5 py-0.5 text-[10px] font-bold text-[#F0D79A]">
+                            {artista.cacheCategoryName}
+                          </span>
+                          {artista.videos.length > 0 && (
+                            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-white">
+                              <Play className="w-3 h-3 text-[#F0D79A]" />
+                              {artista.videos.length}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                          <div className="space-y-1.5 text-center">
+                            <h5 className="font-serif text-base font-bold text-[#231014] leading-snug">
+                              {artista.artisticName}
+                            </h5>
+                            <p className="text-xs font-medium text-[#800020] flex items-center justify-center gap-1">
+                              <Music2 className="w-3 h-3" />
+                              {getDisciplineLabel(artista.discipline)}
+                            </p>
+                            <p className="text-[11px] text-stone-500 flex items-center justify-center gap-1">
+                              <MapPin className="w-3 h-3" />
+                              {artista.city}
+                              {artista.countryName ? `, ${artista.countryName}` : ""}
+                            </p>
+                            <div className="flex flex-wrap justify-center gap-1 pt-1">
+                              {(artista.palos.length > 0
+                                ? artista.palos.map((p) => p.name)
+                                : artista.styles || []
+                              )
+                                .slice(0, 3)
+                                .map((paloNombre) => (
+                                  <span
+                                    key={paloNombre}
+                                    className="rounded bg-[#FAF3E8] border border-[#C5A059]/30 px-1.5 py-0.5 text-[10px] font-medium text-[#5C3A14]"
+                                  >
+                                    {paloNombre}
+                                  </span>
+                                ))}
+                            </div>
+                          </div>
+
+                          <div className="space-y-2 pt-2">
+                            <button
+                              type="button"
+                              onClick={() => handleAgregarAlCarrito(artista)}
+                              className={`w-full rounded-lg px-3 py-2 text-xs font-bold text-white transition cursor-pointer ${
+                                enCarrito
+                                  ? "bg-emerald-700 hover:bg-emerald-800"
+                                  : "bg-[#157347] hover:bg-[#115E3A]"
+                              }`}
+                            >
+                              {enCarrito ? "✓ En tu selección" : "Añadir a selección"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleVerDetalle(artista)}
+                              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#231014] hover:bg-[#3A0C16] px-3 py-2 text-xs font-bold text-white transition cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              Ver detalle
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* VISTA 2: DETALLE DEL ARTISTA (Imágenes, vídeos y ficha completa)  */}
+      {/* ================================================================= */}
+      {vista === "detalle" && artistaDetalle && (
+        <div className="p-4 sm:p-8 lg:p-10 bg-white">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            {/* Galería de imágenes y vídeos */}
+            <div className="space-y-3">
+              <div className="aspect-[4/3] overflow-hidden rounded-xl border border-stone-200 bg-stone-900 shadow-md">
+                <img
+                  src={
+                    artistaDetalle.images[imagenDetalleIdx] ||
+                    artistaDetalle.images[0] ||
+                    FALLBACK_IMAGE
+                  }
+                  alt={artistaDetalle.artisticName}
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+
+              {artistaDetalle.images.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {artistaDetalle.images.map((img, idx) => (
+                    <button
+                      key={img}
+                      type="button"
+                      onClick={() => setImagenDetalleIdx(idx)}
+                      className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 cursor-pointer ${
+                        idx === imagenDetalleIdx
+                          ? "border-[#800020]"
+                          : "border-transparent opacity-75 hover:opacity-100"
+                      }`}
+                    >
+                      <img src={img} alt="" className="w-full h-full object-cover object-top" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Vídeos del artista (YouTube y directos .mp4) */}
+              {artistaDetalle.videos.length > 0 && (
+                <div className="pt-3 space-y-3">
+                  <h5 className="text-xs font-bold uppercase tracking-widest text-[#800020] flex items-center gap-1.5">
+                    <Play className="w-3.5 h-3.5" />
+                    Vídeos del artista ({artistaDetalle.videos.length})
+                  </h5>
+                  {artistaDetalle.videos.map((vid) => (
+                    <div
+                      key={vid.src}
+                      className="rounded-xl overflow-hidden border border-stone-200 bg-black shadow-sm"
+                    >
+                      {vid.youtubeId ? (
+                        <iframe
+                          src={`https://www.youtube.com/embed/${vid.youtubeId}`}
+                          title={vid.title}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          className="w-full aspect-video"
+                        />
+                      ) : (
+                        <video
+                          src={vid.src}
+                          poster={vid.poster}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          className="w-full aspect-video object-contain bg-black"
+                        />
+                      )}
+                      <p className="bg-[#231014] px-3 py-2 text-xs text-[#F0D79A] font-medium">
+                        {vid.title}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Datos y acciones */}
+            <div className="space-y-5">
+              <div className="space-y-1">
+                <span className="text-xs font-bold uppercase tracking-widest text-[#C5A059]">
+                  Categoría: {artistaDetalle.cacheCategoryName}
+                </span>
+                <h4 className="font-serif text-2xl sm:text-4xl font-bold text-[#231014]">
+                  {artistaDetalle.artisticName}
+                </h4>
+                <p className="text-sm font-medium text-[#800020]">
+                  {getDisciplineLabel(artistaDetalle.discipline)} · {artistaDetalle.city}
+                  {artistaDetalle.countryName ? `, ${artistaDetalle.countryName}` : ""}
+                </p>
+              </div>
+
+              {(artistaDetalle.palos.length > 0 || (artistaDetalle.styles?.length ?? 0) > 0) && (
+                <div className="rounded-xl bg-[#FAF7F2] border border-[#C5A059]/30 p-4 space-y-2">
+                  <p className="text-xs uppercase tracking-widest font-bold text-[#5C3A14]">
+                    Palos flamencos
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {(artistaDetalle.palos.length > 0
+                      ? artistaDetalle.palos.map((p) => p.name)
+                      : artistaDetalle.styles || []
+                    ).map((paloNombre) => (
+                      <span
+                        key={paloNombre}
+                        className="rounded-full bg-white border border-[#C5A059]/45 px-3 py-1 text-xs font-semibold text-[#231014]"
+                      >
+                        {paloNombre}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {artistaDetalle.groupFormation && (
+                <p className="text-xs sm:text-sm text-stone-700">
+                  <strong className="text-[#231014]">Formación habitual:</strong>{" "}
+                  {artistaDetalle.groupFormation}
+                </p>
+              )}
+
+              {artistaDetalle.biography && (
+                <div className="space-y-2 text-sm text-stone-700 leading-relaxed whitespace-pre-line">
+                  {artistaDetalle.biography}
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setVista("catalogo")}
+                  className="w-full sm:flex-1 sm:min-w-[140px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#A82032] hover:bg-[#800020] px-5 py-3 text-sm font-bold text-white transition cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Volver
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAgregarAlCarrito(artistaDetalle)}
+                  className="w-full sm:flex-1 sm:min-w-[180px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#157347] hover:bg-[#115E3A] px-5 py-3 text-sm font-bold text-white transition cursor-pointer"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  {estaEnCarrito(artistaDetalle.id)
+                    ? "En tu selección"
+                    : "Añadir a selección"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* VISTA 3: CARRITO / RESUMEN DE SOLICITUD DE CONTRATACIÓN           */}
+      {/* ================================================================= */}
+      {vista === "carrito" && (
+        <div className="p-4 sm:p-8 bg-white">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] 2xl:grid-cols-[1fr_400px] gap-6 items-start">
+            {/* Listado de artistas seleccionados */}
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200">
+                <h4 className="font-serif text-xl sm:text-2xl font-bold text-[#231014]">
+                  Artistas seleccionados ({carritoItems.length})
+                </h4>
+                <button
+                  type="button"
+                  onClick={() => setVista("catalogo")}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#800020] hover:bg-[#5C0017] px-4 py-2 text-xs font-bold text-white transition cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                  Seguir viendo artistas
+                </button>
+              </div>
+
+              {carritoItems.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-stone-300 bg-[#FAF7F2] p-10 text-center space-y-3">
+                  <ShoppingBag className="w-10 h-10 mx-auto text-[#C5A059]" />
+                  <p className="text-sm text-stone-600">
+                    Todavía no has añadido ningún artista a tu selección.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setVista("catalogo")}
+                    className="rounded-lg bg-[#231014] px-4 py-2 text-xs font-bold text-white hover:bg-[#3A0C16] cursor-pointer"
+                  >
+                    Explorar catálogo
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {carritoItems.map((artista) => (
+                    <div
+                      key={artista.id}
+                      className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 rounded-xl border border-stone-200 bg-[#FAF7F2]/60 p-3"
+                    >
+                      <img
+                        src={artista.images[0] || FALLBACK_IMAGE}
+                        alt={artista.artisticName}
+                        className="h-16 w-20 rounded-lg object-cover object-top shrink-0 border border-stone-200"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#C5A059]">
+                          {artista.cacheCategoryName}
+                        </p>
+                        <p className="font-serif text-base font-bold text-[#231014] truncate">
+                          {artista.artisticName}
+                        </p>
+                        <p className="text-xs text-stone-600">
+                          {getDisciplineLabel(artista.discipline)} · {artista.city}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleQuitarDelCarrito(artista.id)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 transition cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Quitar
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Formulario de solicitud */}
+            <form
+              onSubmit={handleEnviarSolicitud}
+              className="rounded-xl border border-[#C5A059]/35 bg-[#FAF7F2] p-5 space-y-3 shadow-sm"
+            >
+              <h5 className="font-serif text-lg font-bold text-[#231014]">
+                Datos del evento
+              </h5>
+
+              {solicitudEnviada ? (
+                <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-900 space-y-2">
+                  <div className="flex items-center gap-2 font-bold">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                    Solicitud enviada
+                  </div>
+                  <p className="text-xs leading-relaxed">
+                    {mensajeConfirmacion ||
+                      "Solicitud recibida correctamente. Nuestro equipo revisará la disponibilidad y se pondrá en contacto contigo."}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {errorSolicitud && (
+                    <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-800 font-medium">
+                      {errorSolicitud}
+                    </div>
+                  )}
+                  <input
+                    required
+                    type="text"
+                    value={nombreContacto}
+                    onChange={(e) => setNombreContacto(e.target.value)}
+                    placeholder="Nombre y apellidos / Entidad"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                  />
+                  <input
+                    required
+                    type="email"
+                    value={emailContacto}
+                    onChange={(e) => setEmailContacto(e.target.value)}
+                    placeholder="Correo electrónico"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                  />
+                  <input
+                    required
+                    type="tel"
+                    value={telefonoContacto}
+                    onChange={(e) => setTelefonoContacto(e.target.value)}
+                    placeholder="Teléfono / WhatsApp"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                  />
+                  <input
+                    type="text"
+                    value={ciudadEvento}
+                    onChange={(e) => setCiudadEvento(e.target.value)}
+                    placeholder="Ciudad o sala del evento"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                  />
+                  <input
+                    type="date"
+                    value={fechaEvento}
+                    onChange={(e) => setFechaEvento(e.target.value)}
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                  />
+                  <textarea
+                    rows={3}
+                    value={comentarios}
+                    onChange={(e) => setComentarios(e.target.value)}
+                    placeholder="Detalles del evento o consulta"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={carritoItems.length === 0 || enviandoSolicitud}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#157347] hover:bg-[#115E3A] disabled:opacity-50 px-4 py-2.5 text-sm font-bold text-white transition cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    {enviandoSolicitud ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Enviando solicitud...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4" />
+                        Solicitar disponibilidad
+                      </>
+                    )}
+                  </button>
+                </>
+              )}
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de confirmación estilo tienda .NET */}
+      {modalConfirmacion && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          onClick={() => setModalConfirmacion(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl border border-[#C5A059]/30 space-y-4"
+          >
+            <button
+              type="button"
+              aria-label="Cerrar"
+              onClick={() => setModalConfirmacion(false)}
+              className="absolute top-3 right-3 text-stone-400 hover:text-stone-700 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <CheckCircle2 className="w-14 h-14 mx-auto text-emerald-500" />
+            <div className="space-y-1">
+              <h5 className="font-serif text-xl font-bold text-[#231014]">
+                Añadido a tu selección
+              </h5>
+              <p className="text-sm text-stone-600">
+                ¿Deseas ir al resumen de solicitud?
+              </p>
+            </div>
+            <div className="flex items-center justify-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setModalConfirmacion(false)}
+                className="rounded-lg border border-stone-300 bg-white px-5 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 cursor-pointer"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setModalConfirmacion(false);
+                  setVista("carrito");
+                }}
+                className="rounded-lg bg-[#800020] px-5 py-2 text-sm font-bold text-white hover:bg-[#5C0017] cursor-pointer"
+              >
+                Sí
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
