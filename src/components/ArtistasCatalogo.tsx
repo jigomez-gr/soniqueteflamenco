@@ -370,6 +370,20 @@ export default function ArtistasCatalogo() {
       .replace(/\n{3,}/g, "\n\n")
       .trim();
 
+  const getInitials = (name: string) =>
+    name
+      .replace(/[«»"']/g, "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() || "")
+      .join("");
+
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const markImageFailed = (url: string) => {
+    setFailedImages((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
+  };
+
   return (
     <div
       className={
@@ -679,22 +693,32 @@ export default function ArtistasCatalogo() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
                   {items.map((artista) => {
                     const enCarrito = estaEnCarrito(artista.id);
-                    const portada = artista.images[0] || FALLBACK_IMAGE;
+                    const validImages = artista.images.filter((url) => !failedImages[url]);
+                    const portada = validImages[0] || "";
                     return (
                       <article
                         key={artista.id}
                         className="rounded-xl border border-stone-200 bg-white overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col"
                       >
-                        <div className="relative aspect-[4/3] bg-stone-900 overflow-hidden">
-                          <img
-                            src={portada}
-                            alt={artista.artisticName}
-                            loading="lazy"
-                            onError={(e) => {
-                              e.currentTarget.src = FALLBACK_IMAGE;
-                            }}
-                            className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105"
-                          />
+                        <div className="relative aspect-[4/3] bg-gradient-to-br from-[#2B0910] via-[#5C0017] to-[#1A090C] overflow-hidden flex items-center justify-center">
+                          {portada ? (
+                            <img
+                              src={portada}
+                              alt={artista.artisticName}
+                              loading="lazy"
+                              onError={() => markImageFailed(portada)}
+                              className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105"
+                            />
+                          ) : (
+                            <div className="flex flex-col items-center justify-center text-center px-4 space-y-2">
+                              <div className="w-16 h-16 rounded-full border-2 border-[#C5A059]/70 bg-[#1A090C]/70 flex items-center justify-center font-serif text-2xl font-bold text-[#F0D79A] shadow-lg">
+                                {getInitials(artista.artisticName)}
+                              </div>
+                              <span className="text-[11px] uppercase tracking-widest text-[#F0D79A]/85 font-semibold">
+                                {getDisciplineLabel(artista.discipline)}
+                              </span>
+                            </div>
+                          )}
                           <span className="absolute top-2 left-2 rounded-full bg-[#1A090C]/85 border border-[#C5A059]/60 px-2.5 py-0.5 text-[10px] font-bold text-[#F0D79A]">
                             {artista.cacheCategoryName}
                           </span>
@@ -770,58 +794,297 @@ export default function ArtistasCatalogo() {
       )}
 
       {/* ================================================================= */}
-      {/* VISTA 2: DETALLE DEL ARTISTA (Imágenes, vídeos y ficha completa)  */}
+      {/* VISTA 2: DETALLE DEL ARTISTA (Imágenes, ficha y matriz de vídeos) */}
       {/* ================================================================= */}
-      {vista === "detalle" && artistaDetalle && (
-        <div className="p-4 sm:p-8 lg:p-10 bg-white">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-            {/* Galería de imágenes y vídeos */}
-            <div className="space-y-3">
-              <div className="aspect-[4/3] overflow-hidden rounded-xl border border-stone-200 bg-stone-900 shadow-md">
-                <img
-                  src={
-                    artistaDetalle.images[imagenDetalleIdx] ||
-                    artistaDetalle.images[0] ||
-                    FALLBACK_IMAGE
-                  }
-                  alt={artistaDetalle.artisticName}
-                  onError={(e) => {
-                    e.currentTarget.src = FALLBACK_IMAGE;
-                  }}
-                  className="w-full h-full object-cover object-top"
-                />
+      {vista === "detalle" && artistaDetalle && (() => {
+        const detalleValidImages = artistaDetalle.images.filter((url) => !failedImages[url]);
+        const activeImg = detalleValidImages[imagenDetalleIdx] || detalleValidImages[0] || "";
+        const landingHrefTop = normalizeExternalUrl(artistaDetalle.landingsoniquetecom, "web");
+
+        return (
+          <div className="p-4 sm:p-8 lg:p-10 bg-white space-y-10">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+              {/* Galería de imágenes */}
+              <div className="space-y-3">
+                <div className="aspect-[4/3] overflow-hidden rounded-xl border border-stone-200 bg-gradient-to-br from-[#2B0910] via-[#5C0017] to-[#1A090C] shadow-md flex items-center justify-center">
+                  {activeImg ? (
+                    <img
+                      src={activeImg}
+                      alt={artistaDetalle.artisticName}
+                      onError={() => markImageFailed(activeImg)}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center text-center px-6 space-y-3">
+                      <div className="w-24 h-24 rounded-full border-2 border-[#C5A059]/70 bg-[#1A090C]/70 flex items-center justify-center font-serif text-4xl font-bold text-[#F0D79A] shadow-xl">
+                        {getInitials(artistaDetalle.artisticName)}
+                      </div>
+                      <p className="font-serif text-lg text-white font-semibold">
+                        {artistaDetalle.artisticName}
+                      </p>
+                      <span className="text-xs uppercase tracking-widest text-[#F0D79A]/85">
+                        {getDisciplineLabel(artistaDetalle.discipline)} · {artistaDetalle.city}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {detalleValidImages.length > 1 && (
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {detalleValidImages.map((img, idx) => (
+                      <button
+                        key={img}
+                        type="button"
+                        onClick={() => setImagenDetalleIdx(idx)}
+                        className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 cursor-pointer ${
+                          idx === imagenDetalleIdx
+                            ? "border-[#800020]"
+                            : "border-transparent opacity-75 hover:opacity-100"
+                        }`}
+                      >
+                        <img
+                          src={img}
+                          alt=""
+                          onError={() => markImageFailed(img)}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {artistaDetalle.images.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-1">
-                  {artistaDetalle.images.map((img, idx) => (
-                    <button
-                      key={img}
-                      type="button"
-                      onClick={() => setImagenDetalleIdx(idx)}
-                      className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 cursor-pointer ${
-                        idx === imagenDetalleIdx
-                          ? "border-[#800020]"
-                          : "border-transparent opacity-75 hover:opacity-100"
-                      }`}
-                    >
-                      <img src={img} alt="" className="w-full h-full object-cover object-top" />
-                    </button>
-                  ))}
+              {/* Datos y acciones */}
+              <div className="space-y-5">
+                <div className="space-y-1">
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#C5A059]">
+                    Categoría: {artistaDetalle.cacheCategoryName}
+                  </span>
+                  <h4 className="font-serif text-2xl sm:text-4xl font-bold text-[#231014]">
+                    {artistaDetalle.artisticName}
+                  </h4>
+                  <p className="text-sm font-medium text-[#800020]">
+                    {getDisciplineLabel(artistaDetalle.discipline)} · {artistaDetalle.city}
+                    {artistaDetalle.countryName ? `, ${artistaDetalle.countryName}` : ""}
+                  </p>
                 </div>
-              )}
 
-              {/* Vídeos del artista (YouTube y directos .mp4) */}
-              {artistaDetalle.videos.length > 0 && (
-                <div className="pt-3 space-y-3">
-                  <h5 className="text-xs font-bold uppercase tracking-widest text-[#800020] flex items-center gap-1.5">
-                    <Play className="w-3.5 h-3.5" />
+                {(artistaDetalle.palos.length > 0 || (artistaDetalle.styles?.length ?? 0) > 0) && (
+                  <div className="rounded-xl bg-[#FAF7F2] border border-[#C5A059]/30 p-4 space-y-2">
+                    <p className="text-xs uppercase tracking-widest font-bold text-[#5C3A14]">
+                      Palos flamencos
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {(artistaDetalle.palos.length > 0
+                        ? artistaDetalle.palos.map((p) => p.name)
+                        : artistaDetalle.styles || []
+                      ).map((paloNombre) => (
+                        <span
+                          key={paloNombre}
+                          className="rounded-full bg-white border border-[#C5A059]/45 px-3 py-1 text-xs font-semibold text-[#231014]"
+                        >
+                          {paloNombre}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {artistaDetalle.groupFormation && (
+                  <p className="text-xs sm:text-sm text-stone-700">
+                    <strong className="text-[#231014]">Formación habitual:</strong>{" "}
+                    {artistaDetalle.groupFormation}
+                  </p>
+                )}
+
+                {artistaDetalle.leadGuitarist && (
+                  <p className="text-xs sm:text-sm text-stone-700">
+                    <strong className="text-[#231014]">Guitarrista titular:</strong>{" "}
+                    {artistaDetalle.leadGuitarist}
+                  </p>
+                )}
+
+                {/* Dato explícito de Landing Soniquete.com */}
+                <p className="text-xs sm:text-sm text-stone-700">
+                  <strong className="text-[#231014]">Landing Soniquete.com:</strong>{" "}
+                  {landingHrefTop ? (
+                    <a
+                      href={landingHrefTop}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#800020] font-semibold underline hover:text-[#5C0017] break-all"
+                    >
+                      {artistaDetalle.landingsoniquetecom}
+                    </a>
+                  ) : (
+                    <span className="text-stone-500 italic">Pendiente de asignar en el CRM</span>
+                  )}
+                </p>
+
+                {artistaDetalle.admitegiraslatinoamerica && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-300 px-3 py-1 text-xs font-semibold text-amber-900">
+                    <Globe className="w-3.5 h-3.5" />
+                    Disponible para giras en Latinoamérica
+                  </span>
+                )}
+
+                {artistaDetalle.biography && (
+                  <div className="space-y-2 text-sm text-stone-700 leading-relaxed whitespace-pre-line">
+                    {stripHtmlToText(artistaDetalle.biography)}
+                  </div>
+                )}
+
+                {/* Presencia Online, Redes Sociales y Contacto Directo */}
+                {(() => {
+                  const webHref = normalizeExternalUrl(artistaDetalle.websiteUrl, "web");
+                  const landingHref = normalizeExternalUrl(artistaDetalle.landingsoniquetecom, "web");
+                  const igHref = normalizeExternalUrl(artistaDetalle.instagramUrl, "instagram");
+                  const ytHref = normalizeExternalUrl(artistaDetalle.youtubeChannelUrl, "web");
+                  const fbHref = normalizeExternalUrl(artistaDetalle.facebookUrl, "web");
+                  const tgHref = normalizeExternalUrl(artistaDetalle.telegramUrl, "telegram");
+                  const ttHref = normalizeExternalUrl(artistaDetalle.tiktokUrl, "tiktok");
+                  const waDigits = contactChannels.whatsappNumber.replace(/\D/g, "");
+                  const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+                    `Hola, me gustaría solicitar información sobre ${artistaDetalle.artisticName} del catálogo de artistas.`
+                  )}`;
+
+                  return (
+                    <div className="rounded-xl border border-[#C5A059]/30 bg-[#FAF7F2] p-4 space-y-2.5">
+                      <p className="text-xs uppercase tracking-widest font-bold text-[#5C3A14] flex items-center gap-1.5">
+                        <Globe className="w-3.5 h-3.5" />
+                        Web, Redes Sociales y Contacto
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {webHref && (
+                          <a
+                            href={webHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-[#231014] hover:bg-stone-100 transition"
+                          >
+                            <Globe className="w-3.5 h-3.5 text-[#800020]" />
+                            Web oficial
+                            <ExternalLink className="w-3 h-3 opacity-60" />
+                          </a>
+                        )}
+                        {landingHref && (
+                          <a
+                            href={landingHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#C5A059]/60 bg-[#C5A059]/15 px-3 py-2 text-xs font-bold text-[#5C3A14] hover:bg-[#C5A059]/25 transition"
+                          >
+                            <Sparkles className="w-3.5 h-3.5 text-[#800020]" />
+                            Landing Soniquete
+                            <ExternalLink className="w-3 h-3 opacity-60" />
+                          </a>
+                        )}
+                        {igHref && (
+                          <a
+                            href={igHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] px-3 py-2 text-xs font-bold text-white hover:opacity-90 transition"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Instagram
+                          </a>
+                        )}
+                        {ytHref && (
+                          <a
+                            href={ytHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#CC0000] hover:bg-[#AA0000] px-3 py-2 text-xs font-bold text-white transition"
+                          >
+                            <Play className="w-3.5 h-3.5" />
+                            YouTube
+                          </a>
+                        )}
+                        {fbHref && (
+                          <a
+                            href={fbHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1877F2] hover:bg-[#1464CC] px-3 py-2 text-xs font-bold text-white transition"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Facebook
+                          </a>
+                        )}
+                        {tgHref && (
+                          <a
+                            href={tgHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0088cc] hover:bg-[#0070a8] px-3 py-2 text-xs font-bold text-white transition"
+                          >
+                            <Send className="w-3.5 h-3.5" />
+                            Telegram
+                          </a>
+                        )}
+                        {ttHref && (
+                          <a
+                            href={ttHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 hover:bg-black px-3 py-2 text-xs font-bold text-white transition"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            TikTok
+                          </a>
+                        )}
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#157347] hover:bg-[#115E3A] px-3 py-2 text-xs font-bold text-white transition"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          WhatsApp
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setVista("catalogo")}
+                    className="w-full sm:flex-1 sm:min-w-[140px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#A82032] hover:bg-[#800020] px-5 py-3 text-sm font-bold text-white transition cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    Volver
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAgregarAlCarrito(artistaDetalle)}
+                    className="w-full sm:flex-1 sm:min-w-[180px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#157347] hover:bg-[#115E3A] px-5 py-3 text-sm font-bold text-white transition cursor-pointer"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    {estaEnCarrito(artistaDetalle.id)
+                      ? "En tu selección"
+                      : "Añadir a selección"}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Matriz responsive de vídeos del artista (1 col móvil, 2 tablet, 3 portátil/PC, 4 pantallas grandes) */}
+            {artistaDetalle.videos.length > 0 && (
+              <div className="pt-6 border-t border-stone-200 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h5 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-[#800020] flex items-center gap-1.5">
+                    <Play className="w-4 h-4" />
                     Vídeos del artista ({artistaDetalle.videos.length})
                   </h5>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
                   {artistaDetalle.videos.map((vid) => (
                     <div
                       key={vid.src}
-                      className="rounded-xl overflow-hidden border border-stone-200 bg-black shadow-sm"
+                      className="rounded-xl overflow-hidden border border-stone-200 bg-black shadow-sm flex flex-col"
                     >
                       {vid.youtubeId ? (
                         <iframe
@@ -841,216 +1104,17 @@ export default function ArtistasCatalogo() {
                           className="w-full aspect-video object-contain bg-black"
                         />
                       )}
-                      <p className="bg-[#231014] px-3 py-2 text-xs text-[#F0D79A] font-medium">
+                      <p className="bg-[#231014] px-3 py-2 text-xs text-[#F0D79A] font-medium line-clamp-2">
                         {vid.title}
                       </p>
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-
-            {/* Datos y acciones */}
-            <div className="space-y-5">
-              <div className="space-y-1">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#C5A059]">
-                  Categoría: {artistaDetalle.cacheCategoryName}
-                </span>
-                <h4 className="font-serif text-2xl sm:text-4xl font-bold text-[#231014]">
-                  {artistaDetalle.artisticName}
-                </h4>
-                <p className="text-sm font-medium text-[#800020]">
-                  {getDisciplineLabel(artistaDetalle.discipline)} · {artistaDetalle.city}
-                  {artistaDetalle.countryName ? `, ${artistaDetalle.countryName}` : ""}
-                </p>
               </div>
-
-              {(artistaDetalle.palos.length > 0 || (artistaDetalle.styles?.length ?? 0) > 0) && (
-                <div className="rounded-xl bg-[#FAF7F2] border border-[#C5A059]/30 p-4 space-y-2">
-                  <p className="text-xs uppercase tracking-widest font-bold text-[#5C3A14]">
-                    Palos flamencos
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {(artistaDetalle.palos.length > 0
-                      ? artistaDetalle.palos.map((p) => p.name)
-                      : artistaDetalle.styles || []
-                    ).map((paloNombre) => (
-                      <span
-                        key={paloNombre}
-                        className="rounded-full bg-white border border-[#C5A059]/45 px-3 py-1 text-xs font-semibold text-[#231014]"
-                      >
-                        {paloNombre}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {artistaDetalle.groupFormation && (
-                <p className="text-xs sm:text-sm text-stone-700">
-                  <strong className="text-[#231014]">Formación habitual:</strong>{" "}
-                  {artistaDetalle.groupFormation}
-                </p>
-              )}
-
-              {artistaDetalle.leadGuitarist && (
-                <p className="text-xs sm:text-sm text-stone-700">
-                  <strong className="text-[#231014]">Guitarrista titular:</strong>{" "}
-                  {artistaDetalle.leadGuitarist}
-                </p>
-              )}
-
-              {artistaDetalle.admitegiraslatinoamerica && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-300 px-3 py-1 text-xs font-semibold text-amber-900">
-                  <Globe className="w-3.5 h-3.5" />
-                  Disponible para giras en Latinoamérica
-                </span>
-              )}
-
-              {artistaDetalle.biography && (
-                <div className="space-y-2 text-sm text-stone-700 leading-relaxed whitespace-pre-line">
-                  {stripHtmlToText(artistaDetalle.biography)}
-                </div>
-              )}
-
-              {/* Presencia Online, Redes Sociales y Contacto Directo */}
-              {(() => {
-                const webHref = normalizeExternalUrl(artistaDetalle.websiteUrl, "web");
-                const landingHref = normalizeExternalUrl(artistaDetalle.landingsoniquetecom, "web");
-                const igHref = normalizeExternalUrl(artistaDetalle.instagramUrl, "instagram");
-                const ytHref = normalizeExternalUrl(artistaDetalle.youtubeChannelUrl, "web");
-                const fbHref = normalizeExternalUrl(artistaDetalle.facebookUrl, "web");
-                const tgHref = normalizeExternalUrl(artistaDetalle.telegramUrl, "telegram");
-                const ttHref = normalizeExternalUrl(artistaDetalle.tiktokUrl, "tiktok");
-                const waDigits = contactChannels.whatsappNumber.replace(/\D/g, "");
-                const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(
-                  `Hola, me gustaría solicitar información sobre ${artistaDetalle.artisticName} del catálogo de artistas.`
-                )}`;
-
-                return (
-                  <div className="rounded-xl border border-[#C5A059]/30 bg-[#FAF7F2] p-4 space-y-2.5">
-                    <p className="text-xs uppercase tracking-widest font-bold text-[#5C3A14] flex items-center gap-1.5">
-                      <Globe className="w-3.5 h-3.5" />
-                      Web, Redes Sociales y Contacto
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {webHref && (
-                        <a
-                          href={webHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-[#231014] hover:bg-stone-100 transition"
-                        >
-                          <Globe className="w-3.5 h-3.5 text-[#800020]" />
-                          Web oficial
-                          <ExternalLink className="w-3 h-3 opacity-60" />
-                        </a>
-                      )}
-                      {landingHref && (
-                        <a
-                          href={landingHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C5A059]/60 bg-[#C5A059]/15 px-3 py-2 text-xs font-bold text-[#5C3A14] hover:bg-[#C5A059]/25 transition"
-                        >
-                          <Sparkles className="w-3.5 h-3.5 text-[#800020]" />
-                          Landing Soniquete
-                          <ExternalLink className="w-3 h-3 opacity-60" />
-                        </a>
-                      )}
-                      {igHref && (
-                        <a
-                          href={igHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] px-3 py-2 text-xs font-bold text-white hover:opacity-90 transition"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          Instagram
-                        </a>
-                      )}
-                      {ytHref && (
-                        <a
-                          href={ytHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#CC0000] hover:bg-[#AA0000] px-3 py-2 text-xs font-bold text-white transition"
-                        >
-                          <Play className="w-3.5 h-3.5" />
-                          YouTube
-                        </a>
-                      )}
-                      {fbHref && (
-                        <a
-                          href={fbHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#1877F2] hover:bg-[#1464CC] px-3 py-2 text-xs font-bold text-white transition"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          Facebook
-                        </a>
-                      )}
-                      {tgHref && (
-                        <a
-                          href={tgHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0088cc] hover:bg-[#0070a8] px-3 py-2 text-xs font-bold text-white transition"
-                        >
-                          <Send className="w-3.5 h-3.5" />
-                          Telegram
-                        </a>
-                      )}
-                      {ttHref && (
-                        <a
-                          href={ttHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 hover:bg-black px-3 py-2 text-xs font-bold text-white transition"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          TikTok
-                        </a>
-                      )}
-                      <a
-                        href={waHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#157347] hover:bg-[#115E3A] px-3 py-2 text-xs font-bold text-white transition"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        WhatsApp
-                      </a>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setVista("catalogo")}
-                  className="w-full sm:flex-1 sm:min-w-[140px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#A82032] hover:bg-[#800020] px-5 py-3 text-sm font-bold text-white transition cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Volver
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAgregarAlCarrito(artistaDetalle)}
-                  className="w-full sm:flex-1 sm:min-w-[180px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#157347] hover:bg-[#115E3A] px-5 py-3 text-sm font-bold text-white transition cursor-pointer"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  {estaEnCarrito(artistaDetalle.id)
-                    ? "En tu selección"
-                    : "Añadir a selección"}
-                </button>
-              </div>
-            </div>
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ================================================================= */}
       {/* VISTA 3: CARRITO / RESUMEN DE SOLICITUD DE CONTRATACIÓN           */}
