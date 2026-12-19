@@ -103,6 +103,18 @@ export default function ArtistasCatalogo() {
     telegramUrl: "https://t.me/soniqueteflamenco",
     contactEmail: "contacto@soniqueteflamenco.com",
   });
+  const [venueTypes, setVenueTypes] = useState<string[]>([
+    "Sala de Flamenco",
+    "Tablao Flamenco",
+    "Sala de Conciertos",
+    "Administración Pública (Ayuntamiento / Diputación / CC.AA.)",
+    "Ateneo Cultural",
+    "Peña Flamenca",
+    "Teatro / Auditorio",
+    "Festival de Flamenco",
+    "Centro Cultural / Club Social",
+    "Evento Privado / Celebración",
+  ]);
 
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string>("todos");
   const [paloSeleccionado, setPaloSeleccionado] = useState<string>("todos");
@@ -148,8 +160,14 @@ export default function ArtistasCatalogo() {
   const [nombreContacto, setNombreContacto] = useState("");
   const [emailContacto, setEmailContacto] = useState("");
   const [telefonoContacto, setTelefonoContacto] = useState("");
+  const [tipoSala, setTipoSala] = useState("");
   const [ciudadEvento, setCiudadEvento] = useState("");
+  const [provinciaEvento, setProvinciaEvento] = useState("");
+  const [paisEvento, setPaisEvento] = useState("España");
+  const [esGira, setEsGira] = useState(false);
   const [fechaEvento, setFechaEvento] = useState("");
+  const [fechaDesde, setFechaDesde] = useState("");
+  const [fechaHasta, setFechaHasta] = useState("");
   const [comentarios, setComentarios] = useState("");
   const [enviandoSolicitud, setEnviandoSolicitud] = useState(false);
   const [canalEnviando, setCanalEnviando] = useState<"whatsapp" | "telegram" | "email" | "interactive" | null>(null);
@@ -194,6 +212,9 @@ export default function ArtistasCatalogo() {
           contactEmail: data.contactChannels.contactEmail || prev.contactEmail,
         }));
       }
+      if (Array.isArray(data.venueTypes) && data.venueTypes.length > 0) {
+        setVenueTypes(data.venueTypes);
+      }
     } catch {
       setErrorCarga(
         "El catálogo en vivo del CRM aún no está disponible o está actualizándose. Inténtalo en unos momentos."
@@ -236,11 +257,20 @@ export default function ArtistasCatalogo() {
 
   const buildResumenTexto = (sinPrecios: boolean) => {
     const nombres = carritoItems.map((a) => a.artisticName).join(", ");
+    const ubicacion = [ciudadEvento.trim(), provinciaEvento.trim(), paisEvento.trim()]
+      .filter(Boolean)
+      .join(", ");
+    const fechaTexto = esGira
+      ? `Gira${fechaDesde.trim() ? ` desde ${fechaDesde.trim()}` : ""}${fechaHasta.trim() ? ` hasta ${fechaHasta.trim()}` : ""}.`
+      : fechaEvento.trim()
+        ? `Fecha orientativa: ${fechaEvento.trim()}.`
+        : "";
     const partes = [
       `Hola, soy ${nombreContacto.trim()}.`,
       `Me interesan estos artistas del catálogo: ${nombres}.`,
-      ciudadEvento.trim() ? `Ciudad/Sala: ${ciudadEvento.trim()}.` : "",
-      fechaEvento.trim() ? `Fecha orientativa: ${fechaEvento.trim()}.` : "",
+      tipoSala.trim() ? `Tipo de sala: ${tipoSala.trim()}.` : "",
+      ubicacion ? `Ubicación: ${ubicacion}.` : "",
+      fechaTexto,
       comentarios.trim() ? `Consulta: ${comentarios.trim()}.` : "",
       sinPrecios
         ? "(Consulta interactiva desde el catálogo web: necesito información sobre disponibilidad, formato y requisitos; sin facilitar precios ni cachés hasta verificación en CRM)."
@@ -274,8 +304,14 @@ export default function ArtistasCatalogo() {
           fullName: nombreContacto,
           email: emailContacto,
           phone: telefonoContacto,
+          venueType: tipoSala,
           eventCity: ciudadEvento,
-          eventDate: fechaEvento,
+          eventProvince: provinciaEvento,
+          eventCountry: paisEvento,
+          isTour: esGira,
+          eventDate: esGira ? "" : fechaEvento,
+          eventDateFrom: esGira ? fechaDesde : "",
+          eventDateTo: esGira ? fechaHasta : "",
           notes: comentarios,
           preferredChannel: canal,
           artistIds: carritoItems.map((a) => a.id),
@@ -325,8 +361,14 @@ export default function ArtistasCatalogo() {
       setNombreContacto("");
       setEmailContacto("");
       setTelefonoContacto("");
+      setTipoSala("");
       setCiudadEvento("");
+      setProvinciaEvento("");
+      setPaisEvento("España");
+      setEsGira(false);
       setFechaEvento("");
+      setFechaDesde("");
+      setFechaHasta("");
       setComentarios("");
     } catch {
       setErrorSolicitud("Error de conexión al enviar la solicitud. Inténtalo de nuevo.");
@@ -360,15 +402,57 @@ export default function ArtistasCatalogo() {
     return `https://${trimmed}`;
   };
 
-  const stripHtmlToText = (raw: string) =>
-    raw
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/p>/gi, "\n\n")
-      .replace(/<\/li>/gi, "\n")
-      .replace(/<li[^>]*>/gi, "• ")
-      .replace(/<[^>]+>/g, "")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
+  // Sanea el HTML de la biografía conservando solo etiquetas de formato seguras
+  const sanitizeBiographyHtml = (raw: string): string => {
+    const trimmed = raw.trim();
+    if (!trimmed) return "";
+    // Quita bloques peligrosos completos
+    let safe = trimmed
+      .replace(/<\s*(script|style|iframe|object|embed|form|input|textarea|button)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+      .replace(/<\s*(script|style|iframe|object|embed|form|input|textarea|button)[^>]*\/?>/gi, "");
+
+    const allowedTags = new Set([
+      "p",
+      "br",
+      "b",
+      "strong",
+      "i",
+      "em",
+      "u",
+      "ul",
+      "ol",
+      "li",
+      "h3",
+      "h4",
+      "blockquote",
+      "a",
+      "span",
+    ]);
+
+    safe = safe.replace(/<\/?([a-z0-9]+)(\s[^>]*)?>/gi, (match, tagName: string, attrs = "") => {
+      const tag = tagName.toLowerCase();
+      if (!allowedTags.has(tag)) return "";
+      const isClosing = match.startsWith("</");
+      if (isClosing) return `</${tag}>`;
+      if (tag === "br") return "<br />";
+      if (tag === "a") {
+        const hrefMatch = attrs.match(/href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+        const rawHref = (hrefMatch?.[1] || hrefMatch?.[2] || hrefMatch?.[3] || "").trim();
+        if (/^https?:\/\//i.test(rawHref) || /^mailto:/i.test(rawHref)) {
+          const escapedHref = rawHref.replace(/"/g, "&quot;");
+          return `<a href="${escapedHref}" target="_blank" rel="noopener noreferrer" class="text-[#800020] underline font-medium hover:text-[#5C0017]">`;
+        }
+        return "<span>";
+      }
+      return `<${tag}>`;
+    });
+
+    // Si no contiene ninguna etiqueta HTML de bloque, conserva saltos de línea
+    if (!/<(p|ul|ol|li|h3|h4|blockquote|br)\b/i.test(safe)) {
+      safe = safe.replace(/\n/g, "<br />");
+    }
+    return safe;
+  };
 
   const getInitials = (name: string) =>
     name
@@ -929,9 +1013,12 @@ export default function ArtistasCatalogo() {
                 )}
 
                 {artistaDetalle.biography && (
-                  <div className="space-y-2 text-sm text-stone-700 leading-relaxed whitespace-pre-line">
-                    {stripHtmlToText(artistaDetalle.biography)}
-                  </div>
+                  <div
+                    className="text-sm text-stone-700 leading-relaxed space-y-2 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1 [&_b]:font-bold [&_strong]:font-bold [&_h3]:font-serif [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-[#231014] [&_h4]:font-serif [&_h4]:font-bold [&_blockquote]:border-l-2 [&_blockquote]:border-[#C5A059] [&_blockquote]:pl-3 [&_blockquote]:italic"
+                    dangerouslySetInnerHTML={{
+                      __html: sanitizeBiographyHtml(artistaDetalle.biography),
+                    }}
+                  />
                 )}
 
                 {/* Presencia Online, Redes Sociales y Contacto Directo */}
@@ -1154,19 +1241,25 @@ export default function ArtistasCatalogo() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {carritoItems.map((artista) => (
+                  {carritoItems.map((artista) => {
+                    const cartImg = artista.images.find((u) => !failedImages[u]) || "";
+                    return (
                     <div
                       key={artista.id}
                       className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 rounded-xl border border-stone-200 bg-[#FAF7F2]/60 p-3"
                     >
-                      <img
-                        src={artista.images[0] || FALLBACK_IMAGE}
-                        alt={artista.artisticName}
-                        onError={(e) => {
-                          e.currentTarget.src = FALLBACK_IMAGE;
-                        }}
-                        className="h-16 w-20 rounded-lg object-cover object-top shrink-0 border border-stone-200"
-                      />
+                      {cartImg ? (
+                        <img
+                          src={cartImg}
+                          alt={artista.artisticName}
+                          onError={() => markImageFailed(cartImg)}
+                          className="h-16 w-20 rounded-lg object-cover object-top shrink-0 border border-stone-200"
+                        />
+                      ) : (
+                        <div className="h-16 w-20 rounded-lg shrink-0 border border-[#C5A059]/40 bg-gradient-to-br from-[#2B0910] via-[#5C0017] to-[#1A090C] flex items-center justify-center font-serif text-lg font-bold text-[#F0D79A]">
+                          {getInitials(artista.artisticName)}
+                        </div>
+                      )}
                       <div className="flex-1 min-w-0">
                         <p className="text-[11px] font-bold uppercase tracking-wider text-[#C5A059]">
                           {artista.cacheCategoryName}
@@ -1187,7 +1280,8 @@ export default function ArtistasCatalogo() {
                         Quitar
                       </button>
                     </div>
-                  ))}
+                  );
+                  })}
                 </div>
               )}
             </div>
@@ -1249,19 +1343,89 @@ export default function ArtistasCatalogo() {
                     placeholder="Teléfono / WhatsApp"
                     className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
                   />
+                  <select
+                    value={tipoSala}
+                    onChange={(e) => setTipoSala(e.target.value)}
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                  >
+                    <option value="">Tipo de sala / espacio (opcional)</option>
+                    {venueTypes.map((tipo) => (
+                      <option key={tipo} value={tipo}>
+                        {tipo}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      type="text"
+                      value={ciudadEvento}
+                      onChange={(e) => setCiudadEvento(e.target.value)}
+                      placeholder="Ciudad"
+                      className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                    />
+                    <input
+                      type="text"
+                      value={provinciaEvento}
+                      onChange={(e) => setProvinciaEvento(e.target.value)}
+                      placeholder="Provincia / Estado"
+                      className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                    />
+                  </div>
                   <input
                     type="text"
-                    value={ciudadEvento}
-                    onChange={(e) => setCiudadEvento(e.target.value)}
-                    placeholder="Ciudad o sala del evento"
+                    value={paisEvento}
+                    onChange={(e) => setPaisEvento(e.target.value)}
+                    placeholder="País"
                     className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
                   />
-                  <input
-                    type="date"
-                    value={fechaEvento}
-                    onChange={(e) => setFechaEvento(e.target.value)}
-                    className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
-                  />
+                  <label className="flex items-center gap-2 text-xs font-semibold text-[#231014] cursor-pointer pt-0.5">
+                    <input
+                      type="checkbox"
+                      checked={esGira}
+                      onChange={(e) => setEsGira(e.target.checked)}
+                      className="size-4 accent-[#800020] rounded"
+                    />
+                    <span>Es una gira (indicar fecha desde y fecha hasta)</span>
+                  </label>
+                  {esGira ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="space-y-1">
+                        <span className="text-[11px] font-medium text-stone-600 block">
+                          Fecha desde
+                        </span>
+                        <input
+                          type="date"
+                          value={fechaDesde}
+                          onChange={(e) => setFechaDesde(e.target.value)}
+                          className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <span className="text-[11px] font-medium text-stone-600 block">
+                          Fecha hasta
+                        </span>
+                        <input
+                          type="date"
+                          value={fechaHasta}
+                          min={fechaDesde || undefined}
+                          onChange={(e) => setFechaHasta(e.target.value)}
+                          className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-medium text-stone-600 block">
+                        Fecha del evento
+                      </span>
+                      <input
+                        type="date"
+                        value={fechaEvento}
+                        onChange={(e) => setFechaEvento(e.target.value)}
+                        className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                      />
+                    </div>
+                  )}
                   <textarea
                     rows={3}
                     value={comentarios}
