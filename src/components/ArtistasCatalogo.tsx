@@ -19,7 +19,16 @@ import {
   Search,
   Loader2,
   Maximize2,
+  MessageCircle,
+  Mail,
+  Bot,
+  ShieldCheck,
+  Globe,
+  ExternalLink,
+  Youtube,
+  Instagram,
 } from "lucide-react";
+import { triggerCrmChat } from "@/components/ChatBubbleWidget";
 
 export interface CategoriaCacheItem {
   id: string;
@@ -52,6 +61,7 @@ export interface ArtistaCatalogoItem {
   city: string;
   countryName?: string;
   groupFormation?: string;
+  leadGuitarist?: string | null;
   bringsGroup?: boolean;
   admitegiraslatinoamerica?: boolean;
   cacheCategoryId: string | null;
@@ -61,6 +71,9 @@ export interface ArtistaCatalogoItem {
   websiteUrl?: string | null;
   landingsoniquetecom?: string | null;
   instagramUrl?: string | null;
+  facebookUrl?: string | null;
+  telegramUrl?: string | null;
+  tiktokUrl?: string | null;
   youtubeChannelUrl?: string | null;
   images: string[];
   videos: ArtistaVideoItem[];
@@ -87,6 +100,11 @@ export default function ArtistasCatalogo() {
   const [items, setItems] = useState<ArtistaCatalogoItem[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+  const [contactChannels, setContactChannels] = useState({
+    whatsappNumber: "+34648212650",
+    telegramUrl: "https://t.me/soniqueteflamenco",
+    contactEmail: "contacto@soniqueteflamenco.com",
+  });
 
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<string>("todos");
   const [paloSeleccionado, setPaloSeleccionado] = useState<string>("todos");
@@ -136,8 +154,10 @@ export default function ArtistasCatalogo() {
   const [fechaEvento, setFechaEvento] = useState("");
   const [comentarios, setComentarios] = useState("");
   const [enviandoSolicitud, setEnviandoSolicitud] = useState(false);
+  const [canalEnviando, setCanalEnviando] = useState<"whatsapp" | "telegram" | "email" | "interactive" | null>(null);
   const [errorSolicitud, setErrorSolicitud] = useState<string | null>(null);
   const [mensajeConfirmacion, setMensajeConfirmacion] = useState<string | null>(null);
+  const [avisoPrecios, setAvisoPrecios] = useState<string | null>(null);
   const [solicitudEnviada, setSolicitudEnviada] = useState(false);
 
   const cargarCatalogo = useCallback(async () => {
@@ -169,6 +189,13 @@ export default function ArtistasCatalogo() {
       setItems(Array.isArray(data.items) ? data.items : []);
       setTotal(typeof data.total === "number" ? data.total : 0);
       setTotalPages(typeof data.totalPages === "number" ? Math.max(1, data.totalPages) : 1);
+      if (data.contactChannels) {
+        setContactChannels((prev) => ({
+          whatsappNumber: data.contactChannels.whatsappNumber || prev.whatsappNumber,
+          telegramUrl: data.contactChannels.telegramUrl || prev.telegramUrl,
+          contactEmail: data.contactChannels.contactEmail || prev.contactEmail,
+        }));
+      }
     } catch {
       setErrorCarga(
         "El catálogo en vivo del CRM aún no está disponible o está actualizándose. Inténtalo en unos momentos."
@@ -209,12 +236,38 @@ export default function ArtistasCatalogo() {
     setBusquedaAplicada(busquedaInput);
   };
 
-  const handleEnviarSolicitud = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const buildResumenTexto = (sinPrecios: boolean) => {
+    const nombres = carritoItems.map((a) => a.artisticName).join(", ");
+    const partes = [
+      `Hola, soy ${nombreContacto.trim()}.`,
+      `Me interesan estos artistas del catálogo: ${nombres}.`,
+      ciudadEvento.trim() ? `Ciudad/Sala: ${ciudadEvento.trim()}.` : "",
+      fechaEvento.trim() ? `Fecha orientativa: ${fechaEvento.trim()}.` : "",
+      comentarios.trim() ? `Consulta: ${comentarios.trim()}.` : "",
+      sinPrecios
+        ? "(Consulta interactiva desde el catálogo web: necesito información sobre disponibilidad, formato y requisitos; sin facilitar precios ni cachés hasta verificación en CRM)."
+        : "",
+    ].filter(Boolean);
+    return partes.join(" ");
+  };
+
+  const handleEnviarConCanal = async (
+    canal: "whatsapp" | "telegram" | "email" | "interactive"
+  ) => {
     if (carritoItems.length === 0 || enviandoSolicitud) return;
+    if (!nombreContacto.trim() || !emailContacto.trim() || !telefonoContacto.trim()) {
+      setErrorSolicitud("Completa tu nombre, correo electrónico y teléfono para continuar.");
+      return;
+    }
+
     setEnviandoSolicitud(true);
+    setCanalEnviando(canal);
     setErrorSolicitud(null);
     setMensajeConfirmacion(null);
+    setAvisoPrecios(null);
+
+    const resumenTexto = buildResumenTexto(canal === "interactive");
+
     try {
       const res = await fetch("/api/crm/artists/inquiry", {
         method: "POST",
@@ -226,21 +279,50 @@ export default function ArtistasCatalogo() {
           eventCity: ciudadEvento,
           eventDate: fechaEvento,
           notes: comentarios,
+          preferredChannel: canal,
           artistIds: carritoItems.map((a) => a.id),
         }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.success) {
         setErrorSolicitud(
-          data?.error || "No se pudo enviar la solicitud. Revisa los datos e inténtalo de nuevo."
+          data?.error || "No se pudo registrar la solicitud. Revisa los datos e inténtalo de nuevo."
         );
         return;
       }
+
       setMensajeConfirmacion(
         data.message ||
           "Solicitud recibida correctamente. Nuestro equipo se pondrá en contacto contigo."
       );
+      if (data.pricingPolicy?.notice) {
+        setAvisoPrecios(data.pricingPolicy.notice);
+      }
       setSolicitudEnviada(true);
+
+      // Acción según el canal elegido
+      if (canal === "whatsapp") {
+        const waDigits = contactChannels.whatsappNumber.replace(/\D/g, "");
+        window.open(
+          `https://wa.me/${waDigits}?text=${encodeURIComponent(resumenTexto)}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+      } else if (canal === "telegram") {
+        const tgUrl = contactChannels.telegramUrl.includes("t.me/")
+          ? `${contactChannels.telegramUrl}?text=${encodeURIComponent(resumenTexto)}`
+          : `https://t.me/share/url?url=${encodeURIComponent("https://soniqueteflamenco.com")}&text=${encodeURIComponent(resumenTexto)}`;
+        window.open(tgUrl, "_blank", "noopener,noreferrer");
+      } else if (canal === "email") {
+        const subject = `Solicitud de artistas: ${carritoItems.map((a) => a.artisticName).join(", ")}`;
+        window.location.href = `mailto:${contactChannels.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(resumenTexto)}`;
+      } else if (canal === "interactive") {
+        setPantallaCompleta(false);
+        setTimeout(() => {
+          triggerCrmChat(resumenTexto, true);
+        }, 150);
+      }
+
       setCarritoItems([]);
       setNombreContacto("");
       setEmailContacto("");
@@ -252,11 +334,43 @@ export default function ArtistasCatalogo() {
       setErrorSolicitud("Error de conexión al enviar la solicitud. Inténtalo de nuevo.");
     } finally {
       setEnviandoSolicitud(false);
+      setCanalEnviando(null);
     }
+  };
+
+  const handleEnviarSolicitud = (e: React.FormEvent) => {
+    e.preventDefault();
+    void handleEnviarConCanal("email");
   };
 
   const getDisciplineLabel = (raw: string) =>
     DISCIPLINE_LABELS[raw.toLowerCase()] || raw;
+
+  const normalizeExternalUrl = (
+    raw?: string | null,
+    platform?: "instagram" | "telegram" | "tiktok" | "web"
+  ): string | null => {
+    if (!raw) return null;
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    if (/^(javascript|data|vbscript):/i.test(trimmed)) return null;
+    const cleanHandle = trimmed.replace(/^@/, "");
+    if (platform === "instagram") return `https://instagram.com/${cleanHandle}`;
+    if (platform === "telegram") return `https://t.me/${cleanHandle}`;
+    if (platform === "tiktok") return `https://tiktok.com/@${cleanHandle}`;
+    return `https://${trimmed}`;
+  };
+
+  const stripHtmlToText = (raw: string) =>
+    raw
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/p>/gi, "\n\n")
+      .replace(/<\/li>/gi, "\n")
+      .replace(/<li[^>]*>/gi, "• ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
 
   return (
     <div
@@ -578,6 +692,9 @@ export default function ArtistasCatalogo() {
                             src={portada}
                             alt={artista.artisticName}
                             loading="lazy"
+                            onError={(e) => {
+                              e.currentTarget.src = FALLBACK_IMAGE;
+                            }}
                             className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105"
                           />
                           <span className="absolute top-2 left-2 rounded-full bg-[#1A090C]/85 border border-[#C5A059]/60 px-2.5 py-0.5 text-[10px] font-bold text-[#F0D79A]">
@@ -670,6 +787,9 @@ export default function ArtistasCatalogo() {
                     FALLBACK_IMAGE
                   }
                   alt={artistaDetalle.artisticName}
+                  onError={(e) => {
+                    e.currentTarget.src = FALLBACK_IMAGE;
+                  }}
                   className="w-full h-full object-cover object-top"
                 />
               </div>
@@ -775,11 +895,139 @@ export default function ArtistasCatalogo() {
                 </p>
               )}
 
+              {artistaDetalle.leadGuitarist && (
+                <p className="text-xs sm:text-sm text-stone-700">
+                  <strong className="text-[#231014]">Guitarrista titular:</strong>{" "}
+                  {artistaDetalle.leadGuitarist}
+                </p>
+              )}
+
+              {artistaDetalle.admitegiraslatinoamerica && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-300 px-3 py-1 text-xs font-semibold text-amber-900">
+                  <Globe className="w-3.5 h-3.5" />
+                  Disponible para giras en Latinoamérica
+                </span>
+              )}
+
               {artistaDetalle.biography && (
                 <div className="space-y-2 text-sm text-stone-700 leading-relaxed whitespace-pre-line">
-                  {artistaDetalle.biography}
+                  {stripHtmlToText(artistaDetalle.biography)}
                 </div>
               )}
+
+              {/* Presencia Online, Redes Sociales y Contacto Directo */}
+              {(() => {
+                const webHref = normalizeExternalUrl(artistaDetalle.websiteUrl, "web");
+                const landingHref = normalizeExternalUrl(artistaDetalle.landingsoniquetecom, "web");
+                const igHref = normalizeExternalUrl(artistaDetalle.instagramUrl, "instagram");
+                const ytHref = normalizeExternalUrl(artistaDetalle.youtubeChannelUrl, "web");
+                const fbHref = normalizeExternalUrl(artistaDetalle.facebookUrl, "web");
+                const tgHref = normalizeExternalUrl(artistaDetalle.telegramUrl, "telegram");
+                const ttHref = normalizeExternalUrl(artistaDetalle.tiktokUrl, "tiktok");
+                const waDigits = contactChannels.whatsappNumber.replace(/\D/g, "");
+                const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+                  `Hola, me gustaría solicitar información sobre ${artistaDetalle.artisticName} del catálogo de artistas.`
+                )}`;
+
+                return (
+                  <div className="rounded-xl border border-[#C5A059]/30 bg-[#FAF7F2] p-4 space-y-2.5">
+                    <p className="text-xs uppercase tracking-widest font-bold text-[#5C3A14] flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5" />
+                      Web, Redes Sociales y Contacto
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {webHref && (
+                        <a
+                          href={webHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-[#231014] hover:bg-stone-100 transition"
+                        >
+                          <Globe className="w-3.5 h-3.5 text-[#800020]" />
+                          Web oficial
+                          <ExternalLink className="w-3 h-3 opacity-60" />
+                        </a>
+                      )}
+                      {landingHref && (
+                        <a
+                          href={landingHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C5A059]/60 bg-[#C5A059]/15 px-3 py-2 text-xs font-bold text-[#5C3A14] hover:bg-[#C5A059]/25 transition"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-[#800020]" />
+                          Landing Soniquete
+                          <ExternalLink className="w-3 h-3 opacity-60" />
+                        </a>
+                      )}
+                      {igHref && (
+                        <a
+                          href={igHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] px-3 py-2 text-xs font-bold text-white hover:opacity-90 transition"
+                        >
+                          <Instagram className="w-3.5 h-3.5" />
+                          Instagram
+                        </a>
+                      )}
+                      {ytHref && (
+                        <a
+                          href={ytHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#CC0000] hover:bg-[#AA0000] px-3 py-2 text-xs font-bold text-white transition"
+                        >
+                          <Youtube className="w-3.5 h-3.5" />
+                          YouTube
+                        </a>
+                      )}
+                      {fbHref && (
+                        <a
+                          href={fbHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#1877F2] hover:bg-[#1464CC] px-3 py-2 text-xs font-bold text-white transition"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          Facebook
+                        </a>
+                      )}
+                      {tgHref && (
+                        <a
+                          href={tgHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0088cc] hover:bg-[#0070a8] px-3 py-2 text-xs font-bold text-white transition"
+                        >
+                          <Send className="w-3.5 h-3.5" />
+                          Telegram
+                        </a>
+                      )}
+                      {ttHref && (
+                        <a
+                          href={ttHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 hover:bg-black px-3 py-2 text-xs font-bold text-white transition"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          TikTok
+                        </a>
+                      )}
+                      <a
+                        href={waHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#157347] hover:bg-[#115E3A] px-3 py-2 text-xs font-bold text-white transition"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        WhatsApp
+                      </a>
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
                 <button
@@ -852,6 +1100,9 @@ export default function ArtistasCatalogo() {
                       <img
                         src={artista.images[0] || FALLBACK_IMAGE}
                         alt={artista.artisticName}
+                        onError={(e) => {
+                          e.currentTarget.src = FALLBACK_IMAGE;
+                        }}
                         className="h-16 w-20 rounded-lg object-cover object-top shrink-0 border border-stone-200"
                       />
                       <div className="flex-1 min-w-0">
@@ -892,12 +1143,18 @@ export default function ArtistasCatalogo() {
                 <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-900 space-y-2">
                   <div className="flex items-center gap-2 font-bold">
                     <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                    Solicitud enviada
+                    Solicitud registrada
                   </div>
                   <p className="text-xs leading-relaxed">
                     {mensajeConfirmacion ||
                       "Solicitud recibida correctamente. Nuestro equipo revisará la disponibilidad y se pondrá en contacto contigo."}
                   </p>
+                  {avisoPrecios && (
+                    <p className="text-[11px] leading-relaxed text-emerald-800/90 border-t border-emerald-200 pt-2 flex items-start gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      <span>{avisoPrecios}</span>
+                    </p>
+                  )}
                 </div>
               ) : (
                 <>
@@ -950,23 +1207,75 @@ export default function ArtistasCatalogo() {
                     placeholder="Detalles del evento o consulta"
                     className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
                   />
-                  <button
-                    type="submit"
-                    disabled={carritoItems.length === 0 || enviandoSolicitud}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#157347] hover:bg-[#115E3A] disabled:opacity-50 px-4 py-2.5 text-sm font-bold text-white transition cursor-pointer disabled:cursor-not-allowed"
-                  >
-                    {enviandoSolicitud ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Enviando solicitud...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4" />
-                        Solicitar disponibilidad
-                      </>
-                    )}
-                  </button>
+                  <div className="space-y-2 pt-1">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C3A14]">
+                      ¿Cómo prefieres continuar?
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={carritoItems.length === 0 || enviandoSolicitud}
+                        onClick={() => void handleEnviarConCanal("whatsapp")}
+                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#157347] hover:bg-[#115E3A] disabled:opacity-50 px-3 py-2.5 text-xs font-bold text-white transition cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        {canalEnviando === "whatsapp" ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <MessageCircle className="w-3.5 h-3.5" />
+                        )}
+                        Seguir por WhatsApp
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={carritoItems.length === 0 || enviandoSolicitud}
+                        onClick={() => void handleEnviarConCanal("telegram")}
+                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0088cc] hover:bg-[#0070a8] disabled:opacity-50 px-3 py-2.5 text-xs font-bold text-white transition cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        {canalEnviando === "telegram" ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Send className="w-3.5 h-3.5" />
+                        )}
+                        Seguir por Telegram
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={carritoItems.length === 0 || enviandoSolicitud}
+                        onClick={() => void handleEnviarConCanal("email")}
+                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#800020] hover:bg-[#5C0017] disabled:opacity-50 px-3 py-2.5 text-xs font-bold text-white transition cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        {canalEnviando === "email" ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Mail className="w-3.5 h-3.5" />
+                        )}
+                        Seguir por Email
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={carritoItems.length === 0 || enviandoSolicitud}
+                        onClick={() => void handleEnviarConCanal("interactive")}
+                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#231014] hover:bg-[#3A0C16] disabled:opacity-50 px-3 py-2.5 text-xs font-bold text-[#F0D79A] border border-[#C5A059]/40 transition cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        {canalEnviando === "interactive" ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Bot className="w-3.5 h-3.5" />
+                        )}
+                        Respuesta interactiva
+                      </button>
+                    </div>
+                    <p className="text-[11px] leading-snug text-stone-600 flex items-start gap-1.5 pt-1">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#800020] shrink-0 mt-0.5" />
+                      <span>
+                        En <strong>Respuesta interactiva</strong> informamos de disponibilidad y
+                        formato sin dar precios. Los cachés solo se tratan tras verificar tu rol en el CRM.
+                      </span>
+                    </p>
+                  </div>
                 </>
               )}
             </form>
