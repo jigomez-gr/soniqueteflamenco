@@ -25,6 +25,8 @@ import {
   ShieldCheck,
   Globe,
   ExternalLink,
+  Building2,
+  Users,
 } from "lucide-react";
 import { triggerCrmChat } from "@/components/ChatBubbleWidget";
 
@@ -91,7 +93,19 @@ const DISCIPLINE_LABELS: Record<string, string> = {
 
 type VistaActiva = "catalogo" | "detalle" | "carrito";
 
-export default function ArtistasCatalogo() {
+export interface ArtistasCatalogoProps {
+  standalone?: boolean;
+  returnChannel?: "whatsapp" | "telegram" | null;
+  externalRefId?: string;
+  initialArtistId?: string;
+}
+
+export default function ArtistasCatalogo({
+  standalone = false,
+  returnChannel = null,
+  externalRefId = "",
+  initialArtistId = "",
+}: ArtistasCatalogoProps = {}) {
   const [vista, setVista] = useState<VistaActiva>("catalogo");
   const [cacheCategories, setCacheCategories] = useState<CategoriaCacheItem[]>([]);
   const [palos, setPalos] = useState<PaloFlamencoItem[]>([]);
@@ -130,23 +144,35 @@ export default function ArtistasCatalogo() {
   const [carritoItems, setCarritoItems] = useState<ArtistaCatalogoItem[]>([]);
   const [modalConfirmacion, setModalConfirmacion] = useState(false);
   const [mostrarFiltrosMovil, setMostrarFiltrosMovil] = useState(false);
-  const [pantallaCompleta, setPantallaCompleta] = useState(false);
+  const [pantallaCompleta, setPantallaCompleta] = useState(standalone);
+  const [fotoAmpliadaOpen, setFotoAmpliadaOpen] = useState(false);
+  const [initialArtistApplied, setInitialArtistApplied] = useState(false);
 
-  // En portátiles y PCs (>= 1024px), salta automáticamente a pantalla completa al abrir la opción 3
+  // En portátiles y PCs (>= 1024px) o modo standalone, abre a pantalla completa
   useEffect(() => {
+    if (standalone) {
+      setPantallaCompleta(true);
+      return;
+    }
     if (typeof window !== "undefined" && window.innerWidth >= 1024) {
       setPantallaCompleta(true);
     }
-  }, []);
+  }, [standalone]);
 
-  // Bloqueo de scroll del fondo y cierre con tecla Escape en pantalla completa
+  // Bloqueo de scroll del fondo y cierre con tecla Escape en pantalla completa / visor
   useEffect(() => {
-    if (!pantallaCompleta) return;
+    if (!pantallaCompleta && !fotoAmpliadaOpen) return;
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (pantallaCompleta || fotoAmpliadaOpen) {
+      document.body.style.overflow = "hidden";
+    }
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !modalConfirmacion) {
-        setPantallaCompleta(false);
+      if (e.key === "Escape") {
+        if (fotoAmpliadaOpen) {
+          setFotoAmpliadaOpen(false);
+        } else if (!modalConfirmacion && !standalone) {
+          setPantallaCompleta(false);
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -154,13 +180,15 @@ export default function ArtistasCatalogo() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [pantallaCompleta, modalConfirmacion]);
+  }, [pantallaCompleta, fotoAmpliadaOpen, modalConfirmacion, standalone]);
 
   // Estado del formulario de solicitud en el carrito
   const [nombreContacto, setNombreContacto] = useState("");
   const [emailContacto, setEmailContacto] = useState("");
   const [telefonoContacto, setTelefonoContacto] = useState("");
   const [tipoSala, setTipoSala] = useState("");
+  const [salaColaboradora, setSalaColaboradora] = useState("");
+  const [estimadoEspectadores, setEstimadoEspectadores] = useState("");
   const [ciudadEvento, setCiudadEvento] = useState("");
   const [provinciaEvento, setProvinciaEvento] = useState("");
   const [paisEvento, setPaisEvento] = useState("España");
@@ -169,6 +197,68 @@ export default function ArtistasCatalogo() {
   const [fechaDesde, setFechaDesde] = useState("");
   const [fechaHasta, setFechaHasta] = useState("");
   const [comentarios, setComentarios] = useState("");
+
+  // Buscador de salas colaboradoras
+  const [modalSalasOpen, setModalSalasOpen] = useState(false);
+  const [busquedaSalas, setBusquedaSalas] = useState("");
+  const [cargandoSalas, setCargandoSalas] = useState(false);
+  const [salasColaboradoras, setSalasColaboradoras] = useState<
+    Array<{
+      id: string;
+      name: string;
+      kind: string;
+      kindLabel: string;
+      city: string;
+      province: string;
+      countryName: string;
+      capacity: number;
+      websiteUrl: string | null;
+    }>
+  >([]);
+
+  const cargarSalasColaboradoras = useCallback(async (q = "") => {
+    setCargandoSalas(true);
+    try {
+      const params = new URLSearchParams();
+      if (q.trim()) params.set("q", q.trim());
+      params.set("limit", "40");
+      const res = await fetch(`/api/crm/venues?${params.toString()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Error");
+      const data = await res.json();
+      setSalasColaboradoras(Array.isArray(data.items) ? data.items : []);
+    } catch {
+      setSalasColaboradoras([]);
+    } finally {
+      setCargandoSalas(false);
+    }
+  }, []);
+
+  const handleAbrirBuscadorSalas = () => {
+    setModalSalasOpen(true);
+    void cargarSalasColaboradoras(busquedaSalas);
+  };
+
+  const handleSeleccionarSalaColaboradora = (sala: {
+    name: string;
+    kindLabel: string;
+    city: string;
+    province: string;
+    countryName: string;
+    capacity: number;
+  }) => {
+    setSalaColaboradora(sala.name);
+    if (sala.kindLabel) {
+      setTipoSala(sala.kindLabel);
+      setVenueTypes((prev) => (prev.includes(sala.kindLabel) ? prev : [...prev, sala.kindLabel]));
+    }
+    if (sala.city) setCiudadEvento(sala.city);
+    if (sala.province) setProvinciaEvento(sala.province);
+    if (sala.countryName) setPaisEvento(sala.countryName);
+    if (sala.capacity && !estimadoEspectadores.trim()) {
+      setEstimadoEspectadores(String(sala.capacity));
+    }
+    setModalSalasOpen(false);
+  };
   const [enviandoSolicitud, setEnviandoSolicitud] = useState(false);
   const [canalEnviando, setCanalEnviando] = useState<"whatsapp" | "telegram" | "email" | "interactive" | null>(null);
   const [errorSolicitud, setErrorSolicitud] = useState<string | null>(null);
@@ -214,6 +304,15 @@ export default function ArtistasCatalogo() {
       }
       if (Array.isArray(data.venueTypes) && data.venueTypes.length > 0) {
         setVenueTypes(data.venueTypes);
+      }
+      if (initialArtistId && !initialArtistApplied && Array.isArray(data.items)) {
+        const found = data.items.find((a: ArtistaCatalogoItem) => a.id === initialArtistId);
+        if (found) {
+          setArtistaDetalle(found);
+          setImagenDetalleIdx(0);
+          setVista("detalle");
+          setInitialArtistApplied(true);
+        }
       }
     } catch {
       setErrorCarga(
@@ -266,17 +365,50 @@ export default function ArtistasCatalogo() {
         ? `Fecha orientativa: ${fechaEvento.trim()}.`
         : "";
     const partes = [
-      `Hola, soy ${nombreContacto.trim()}.`,
+      nombreContacto.trim() ? `Hola, soy ${nombreContacto.trim()}.` : "Hola,",
       `Me interesan estos artistas del catálogo: ${nombres}.`,
+      salaColaboradora.trim() ? `Sala colaboradora: ${salaColaboradora.trim()}.` : "",
       tipoSala.trim() ? `Tipo de sala: ${tipoSala.trim()}.` : "",
+      estimadoEspectadores.trim() ? `Espectadores estimados: ${estimadoEspectadores.trim()}.` : "",
       ubicacion ? `Ubicación: ${ubicacion}.` : "",
       fechaTexto,
       comentarios.trim() ? `Consulta: ${comentarios.trim()}.` : "",
+      externalRefId ? `[Ref: ${externalRefId}]` : "",
       sinPrecios
         ? "(Consulta interactiva desde el catálogo web: necesito información sobre disponibilidad, formato y requisitos; sin facilitar precios ni cachés hasta verificación en CRM)."
         : "",
     ].filter(Boolean);
     return partes.join(" ");
+  };
+
+  const buildChannelReturnUrl = (canal: "whatsapp" | "telegram", texto: string) => {
+    if (canal === "whatsapp") {
+      const waDigits = contactChannels.whatsappNumber.replace(/\D/g, "");
+      return `https://wa.me/${waDigits}?text=${encodeURIComponent(texto)}`;
+    }
+    return contactChannels.telegramUrl.includes("t.me/")
+      ? `${contactChannels.telegramUrl}?text=${encodeURIComponent(texto)}`
+      : `https://t.me/share/url?url=${encodeURIComponent("https://soniqueteflamenco.com/artistas")}&text=${encodeURIComponent(texto)}`;
+  };
+
+  const handleFinalizarYVolverCanal = async () => {
+    if (!returnChannel) return;
+    if (carritoItems.length === 0) {
+      const textoSimple = externalRefId
+        ? `Hola, vuelvo desde el catálogo de artistas de soniqueteflamenco.com [Ref: ${externalRefId}]`
+        : "Hola, vuelvo desde el catálogo de artistas de soniqueteflamenco.com";
+      window.location.href = buildChannelReturnUrl(returnChannel, textoSimple);
+      return;
+    }
+
+    // Si rellenó los datos de contacto, guardamos también la solicitud en el CRM antes de volver
+    if (nombreContacto.trim() && emailContacto.trim() && telefonoContacto.trim()) {
+      await handleEnviarConCanal(returnChannel);
+      return;
+    }
+
+    const resumenTexto = buildResumenTexto(false);
+    window.location.href = buildChannelReturnUrl(returnChannel, resumenTexto);
   };
 
   const handleEnviarConCanal = async (
@@ -305,6 +437,10 @@ export default function ArtistasCatalogo() {
           email: emailContacto,
           phone: telefonoContacto,
           venueType: tipoSala,
+          venueName: salaColaboradora,
+          estimatedAudience: estimadoEspectadores.trim()
+            ? Number(estimadoEspectadores)
+            : null,
           eventCity: ciudadEvento,
           eventProvince: provinciaEvento,
           eventCountry: paisEvento,
@@ -314,6 +450,7 @@ export default function ArtistasCatalogo() {
           eventDateTo: esGira ? fechaHasta : "",
           notes: comentarios,
           preferredChannel: canal,
+          externalRefId,
           artistIds: carritoItems.map((a) => a.id),
         }),
       });
@@ -362,6 +499,8 @@ export default function ArtistasCatalogo() {
       setEmailContacto("");
       setTelefonoContacto("");
       setTipoSala("");
+      setSalaColaboradora("");
+      setEstimadoEspectadores("");
       setCiudadEvento("");
       setProvinciaEvento("");
       setPaisEvento("España");
@@ -479,7 +618,30 @@ export default function ArtistasCatalogo() {
       {/* Cabecera estilo tienda integrada */}
       <div className="shrink-0 bg-gradient-to-r from-[#1A090C] via-[#3A0C16] to-[#1A090C] px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#C5A059]/35 shadow-md">
         <div className="flex items-center gap-2.5 sm:gap-3">
-          {pantallaCompleta && (
+          {returnChannel ? (
+            <button
+              type="button"
+              onClick={() => void handleFinalizarYVolverCanal()}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-bold text-white transition cursor-pointer shadow-sm ${
+                returnChannel === "whatsapp"
+                  ? "bg-[#157347] hover:bg-[#115E3A]"
+                  : "bg-[#0088cc] hover:bg-[#0070a8]"
+              }`}
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>
+                Volver a {returnChannel === "whatsapp" ? "WhatsApp" : "Telegram"}
+              </span>
+            </button>
+          ) : standalone ? (
+            <a
+              href="/#itinerario"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#C5A059]/60 bg-[#C5A059]/15 px-3.5 py-2 text-xs sm:text-sm font-bold text-[#F0D79A] hover:bg-[#C5A059]/30 transition"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Volver a la web</span>
+            </a>
+          ) : pantallaCompleta ? (
             <button
               type="button"
               onClick={() => setPantallaCompleta(false)}
@@ -488,7 +650,7 @@ export default function ArtistasCatalogo() {
               <ArrowLeft className="w-4 h-4" />
               <span>Volver</span>
             </button>
-          )}
+          ) : null}
           <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#C5A059]/20 border border-[#C5A059]/50 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#F0D79A]">
             <Sparkles className="w-3.5 h-3.5" />
             Elenco en directo
@@ -890,14 +1052,24 @@ export default function ArtistasCatalogo() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
               {/* Galería de imágenes */}
               <div className="space-y-3">
-                <div className="aspect-[4/3] overflow-hidden rounded-xl border border-stone-200 bg-gradient-to-br from-[#2B0910] via-[#5C0017] to-[#1A090C] shadow-md flex items-center justify-center">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-stone-200 bg-gradient-to-br from-[#2B0910] via-[#5C0017] to-[#1A090C] shadow-md flex items-center justify-center">
                   {activeImg ? (
-                    <img
-                      src={activeImg}
-                      alt={artistaDetalle.artisticName}
-                      onError={() => markImageFailed(activeImg)}
-                      className="w-full h-full object-cover object-top"
-                    />
+                    <>
+                      <img
+                        src={activeImg}
+                        alt={artistaDetalle.artisticName}
+                        onError={() => markImageFailed(activeImg)}
+                        className="w-full h-full object-cover object-top"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setFotoAmpliadaOpen(true)}
+                        className="hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 right-3 rounded-lg bg-[#1A090C]/85 hover:bg-[#1A090C] border border-[#C5A059]/60 px-3 py-1.5 text-xs font-bold text-[#F0D79A] shadow-lg backdrop-blur-xs transition cursor-pointer"
+                      >
+                        <Maximize2 className="w-3.5 h-3.5" />
+                        Ampliar foto
+                      </button>
+                    </>
                   ) : (
                     <div className="flex flex-col items-center justify-center text-center px-6 space-y-3">
                       <div className="w-24 h-24 rounded-full border-2 border-[#C5A059]/70 bg-[#1A090C]/70 flex items-center justify-center font-serif text-4xl font-bold text-[#F0D79A] shadow-xl">
@@ -1343,6 +1515,31 @@ export default function ArtistasCatalogo() {
                     placeholder="Teléfono / WhatsApp"
                     className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
                   />
+                  <div className="space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={handleAbrirBuscadorSalas}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#C5A059] bg-white hover:bg-[#FAF3E8] px-3 py-2 text-xs font-bold text-[#5C3A14] shadow-2xs transition cursor-pointer"
+                    >
+                      <Building2 className="w-4 h-4 text-[#800020]" />
+                      Buscar en salas colaboradoras
+                    </button>
+                    {salaColaboradora && (
+                      <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs text-amber-950">
+                        <span className="truncate font-semibold">
+                          Sala: {salaColaboradora}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSalaColaboradora("")}
+                          className="text-amber-800 hover:text-red-700 cursor-pointer shrink-0"
+                          title="Quitar sala"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   <select
                     value={tipoSala}
                     onChange={(e) => setTipoSala(e.target.value)}
@@ -1355,6 +1552,18 @@ export default function ArtistasCatalogo() {
                       </option>
                     ))}
                   </select>
+                  <div className="relative">
+                    <Users className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="number"
+                      min={1}
+                      max={500000}
+                      value={estimadoEspectadores}
+                      onChange={(e) => setEstimadoEspectadores(e.target.value)}
+                      placeholder="Estimado de número de espectadores (ej. 180)"
+                      className="w-full rounded-lg border border-stone-300 bg-white pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                    />
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input
                       type="text"
@@ -1434,6 +1643,26 @@ export default function ArtistasCatalogo() {
                     className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
                   />
                   <div className="space-y-2 pt-1">
+                    {returnChannel && (
+                      <button
+                        type="button"
+                        disabled={carritoItems.length === 0 || enviandoSolicitud}
+                        onClick={() => void handleFinalizarYVolverCanal()}
+                        className={`w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-bold text-white shadow-md transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                          returnChannel === "whatsapp"
+                            ? "bg-[#157347] hover:bg-[#115E3A]"
+                            : "bg-[#0088cc] hover:bg-[#0070a8]"
+                        }`}
+                      >
+                        {returnChannel === "whatsapp" ? (
+                          <MessageCircle className="w-4 h-4" />
+                        ) : (
+                          <Send className="w-4 h-4" />
+                        )}
+                        Finalizar selección y volver a{" "}
+                        {returnChannel === "whatsapp" ? "WhatsApp" : "Telegram"}
+                      </button>
+                    )}
                     <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C3A14]">
                       ¿Cómo prefieres continuar?
                     </p>
@@ -1509,6 +1738,174 @@ export default function ArtistasCatalogo() {
         </div>
       )}
       </div>
+
+      {/* Modal buscador de salas colaboradoras */}
+      {modalSalasOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Buscador de salas colaboradoras"
+          onClick={() => setModalSalasOpen(false)}
+          className="fixed inset-0 z-[65] flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[85dvh] flex flex-col rounded-2xl bg-white border border-[#C5A059]/40 shadow-2xl overflow-hidden"
+          >
+            <div className="bg-[#231014] px-5 py-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-[#F0D79A]">
+                <Building2 className="w-4 h-4" />
+                <h5 className="font-serif text-base sm:text-lg font-bold text-white">
+                  Salas colaboradoras de soniqueteflamenco.com
+                </h5>
+              </div>
+              <button
+                type="button"
+                aria-label="Cerrar buscador de salas"
+                onClick={() => setModalSalasOpen(false)}
+                className="text-stone-300 hover:text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-4 border-b border-stone-200 bg-[#FAF7F2]">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void cargarSalasColaboradoras(busquedaSalas);
+                }}
+                className="flex gap-2"
+              >
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={busquedaSalas}
+                    onChange={(e) => setBusquedaSalas(e.target.value)}
+                    placeholder="Buscar por nombre de sala, ciudad, provincia o tipo..."
+                    className="w-full rounded-lg border border-stone-300 bg-white pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[#800020] hover:bg-[#5C0017] px-4 py-2 text-xs sm:text-sm font-bold text-white cursor-pointer"
+                >
+                  Buscar
+                </button>
+              </form>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
+              {cargandoSalas ? (
+                <div className="py-10 text-center space-y-2">
+                  <Loader2 className="w-6 h-6 mx-auto animate-spin text-[#800020]" />
+                  <p className="text-xs text-stone-600">Consultando salas colaboradoras...</p>
+                </div>
+              ) : salasColaboradoras.length === 0 ? (
+                <p className="py-10 text-center text-sm text-stone-600">
+                  No se encontraron salas colaboradoras con ese criterio.
+                </p>
+              ) : (
+                salasColaboradoras.map((sala) => (
+                  <div
+                    key={sala.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FAF7F2]/60 p-3.5 hover:border-[#C5A059] transition"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <p className="font-serif text-base font-bold text-[#231014]">
+                        {sala.name}
+                      </p>
+                      <p className="text-xs text-[#800020] font-medium">
+                        {sala.kindLabel}
+                        {sala.capacity ? ` · Aforo orientativo: ${sala.capacity} pers.` : ""}
+                      </p>
+                      <p className="text-xs text-stone-600">
+                        {[sala.city, sala.province, sala.countryName].filter(Boolean).join(", ")}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSeleccionarSalaColaboradora(sala)}
+                      className="shrink-0 rounded-lg bg-[#157347] hover:bg-[#115E3A] px-3.5 py-2 text-xs font-bold text-white transition cursor-pointer"
+                    >
+                      Seleccionar sala
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Visor ampliado de la foto principal del artista (pantallas no móviles) */}
+      {fotoAmpliadaOpen && artistaDetalle && (() => {
+        const imgs = artistaDetalle.images.filter((url) => !failedImages[url]);
+        const current = imgs[imagenDetalleIdx] || imgs[0];
+        if (!current) return null;
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Foto ampliada de ${artistaDetalle.artisticName}`}
+            onClick={() => setFotoAmpliadaOpen(false)}
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4 sm:p-8 backdrop-blur-sm"
+          >
+            <button
+              type="button"
+              aria-label="Cerrar foto ampliada"
+              onClick={() => setFotoAmpliadaOpen(false)}
+              className="absolute top-4 right-4 rounded-full bg-white/15 hover:bg-white/30 p-2.5 text-white transition cursor-pointer"
+            >
+              <X className="w-6 h-6" />
+            </button>
+
+            {imgs.length > 1 && (
+              <button
+                type="button"
+                aria-label="Foto anterior"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setImagenDetalleIdx((prev) => (prev - 1 + imgs.length) % imgs.length);
+                }}
+                className="absolute left-4 rounded-full bg-white/15 hover:bg-white/30 p-2.5 text-white transition cursor-pointer"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+            )}
+
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-5xl w-full text-center space-y-3"
+            >
+              <img
+                src={current}
+                alt={artistaDetalle.artisticName}
+                className="mx-auto max-h-[82vh] w-auto rounded-xl border border-[#C5A059]/45 object-contain shadow-2xl"
+              />
+              <p className="text-sm font-medium text-[#F0D79A]">
+                {artistaDetalle.artisticName}
+                {imgs.length > 1 ? ` (${imagenDetalleIdx + 1} / ${imgs.length})` : ""}
+              </p>
+            </div>
+
+            {imgs.length > 1 && (
+              <button
+                type="button"
+                aria-label="Foto siguiente"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setImagenDetalleIdx((prev) => (prev + 1) % imgs.length);
+                }}
+                className="absolute right-4 rounded-full bg-white/15 hover:bg-white/30 p-2.5 text-white transition cursor-pointer"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Modal de confirmación estilo tienda .NET */}
       {modalConfirmacion && (
