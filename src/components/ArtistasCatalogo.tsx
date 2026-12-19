@@ -18,6 +18,7 @@ import {
   X,
   Search,
   Loader2,
+  Maximize2,
 } from "lucide-react";
 
 export interface CategoriaCacheItem {
@@ -101,6 +102,31 @@ export default function ArtistasCatalogo() {
   const [carritoItems, setCarritoItems] = useState<ArtistaCatalogoItem[]>([]);
   const [modalConfirmacion, setModalConfirmacion] = useState(false);
   const [mostrarFiltrosMovil, setMostrarFiltrosMovil] = useState(false);
+  const [pantallaCompleta, setPantallaCompleta] = useState(false);
+
+  // En portátiles y PCs (>= 1024px), salta automáticamente a pantalla completa al abrir la opción 3
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+      setPantallaCompleta(true);
+    }
+  }, []);
+
+  // Bloqueo de scroll del fondo y cierre con tecla Escape en pantalla completa
+  useEffect(() => {
+    if (!pantallaCompleta) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !modalConfirmacion) {
+        setPantallaCompleta(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [pantallaCompleta, modalConfirmacion]);
 
   // Estado del formulario de solicitud en el carrito
   const [nombreContacto, setNombreContacto] = useState("");
@@ -233,11 +259,27 @@ export default function ArtistasCatalogo() {
     DISCIPLINE_LABELS[raw.toLowerCase()] || raw;
 
   return (
-    <div className="w-full rounded-2xl border border-[#C5A059]/35 bg-[#FAF7F2] text-[#1C1214] shadow-2xl overflow-hidden">
+    <div
+      className={
+        pantallaCompleta
+          ? "fixed inset-0 z-50 flex flex-col bg-[#FAF7F2] text-[#1C1214] overflow-hidden"
+          : "w-full rounded-2xl border border-[#C5A059]/35 bg-[#FAF7F2] text-[#1C1214] shadow-2xl overflow-hidden"
+      }
+    >
       {/* Cabecera estilo tienda integrada */}
-      <div className="bg-gradient-to-r from-[#1A090C] via-[#3A0C16] to-[#1A090C] px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#C5A059]/35">
+      <div className="shrink-0 bg-gradient-to-r from-[#1A090C] via-[#3A0C16] to-[#1A090C] px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#C5A059]/35 shadow-md">
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C5A059]/20 border border-[#C5A059]/50 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#F0D79A]">
+          {pantallaCompleta && (
+            <button
+              type="button"
+              onClick={() => setPantallaCompleta(false)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#C5A059]/60 bg-[#C5A059]/15 px-3.5 py-2 text-xs sm:text-sm font-bold text-[#F0D79A] hover:bg-[#C5A059]/30 transition cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Volver</span>
+            </button>
+          )}
+          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#C5A059]/20 border border-[#C5A059]/50 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#F0D79A]">
             <Sparkles className="w-3.5 h-3.5" />
             Elenco en directo
           </span>
@@ -247,6 +289,16 @@ export default function ArtistasCatalogo() {
         </div>
 
         <div className="flex items-center gap-2">
+          {!pantallaCompleta && (
+            <button
+              type="button"
+              onClick={() => setPantallaCompleta(true)}
+              className="hidden lg:inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20 transition cursor-pointer"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+              Pantalla completa
+            </button>
+          )}
           {vista !== "catalogo" && (
             <button
               type="button"
@@ -276,6 +328,15 @@ export default function ArtistasCatalogo() {
           </button>
         </div>
       </div>
+
+      {/* Cuerpo desplazable cuando está en pantalla completa */}
+      <div
+        className={
+          pantallaCompleta
+            ? "flex-1 overflow-y-auto w-full max-w-[1600px] mx-auto"
+            : "w-full"
+        }
+      >
 
       {/* ================================================================= */}
       {/* VISTA 1: CATÁLOGO (Sidebar filtros + Rejilla paginada)            */}
@@ -912,13 +973,14 @@ export default function ArtistasCatalogo() {
           </div>
         </div>
       )}
+      </div>
 
       {/* Modal de confirmación estilo tienda .NET */}
       {modalConfirmacion && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
           onClick={() => setModalConfirmacion(false)}
         >
           <div
