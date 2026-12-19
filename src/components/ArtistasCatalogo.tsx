@@ -25,8 +25,6 @@ import {
   ShieldCheck,
   Globe,
   ExternalLink,
-  Youtube,
-  Instagram,
 } from "lucide-react";
 import { triggerCrmChat } from "@/components/ChatBubbleWidget";
 
@@ -967,7 +965,7 @@ export default function ArtistasCatalogo() {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] px-3 py-2 text-xs font-bold text-white hover:opacity-90 transition"
                         >
-                          <Instagram className="w-3.5 h-3.5" />
+                          <ExternalLink className="w-3.5 h-3.5" />
                           Instagram
                         </a>
                       )}
@@ -978,7 +976,7 @@ export default function ArtistasCatalogo() {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-lg bg-[#CC0000] hover:bg-[#AA0000] px-3 py-2 text-xs font-bold text-white transition"
                         >
-                          <Youtube className="w-3.5 h-3.5" />
+                          <Play className="w-3.5 h-3.5" />
                           YouTube
                         </a>
                       )}
